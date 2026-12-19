@@ -12,10 +12,13 @@ Nived Factory is a DeepSeek Harness (dsh) plugin that turns dsh into a software 
 | Component | What it adds |
 |---|---|
 | Skills | The skills packaged with the plugin, available in every session |
+| Web search | Makes a SearXNG instance the provider for `web_search`; `web_fetch` is unchanged |
 
 ## Managing it
 
 - Turn the plugin or a single component on or off in **Plugins → Nived Factory**.
 - Remove it with `dsh plugin --profile <profile> remove nived-factory`, then restart that profile.
+- If `web_search` cannot reach SearXNG, ask the user to start it or check `baseURL` on the `nived-factory-web-search` row in the profile's `cordis.patch.yml`.
+- After switching Web search off, choose another provider in **Plugins → Web search and fetch**; until then `web_search` fails.
 
 Describe only the components listed here. If the user asks for something else, say the plugin does not do it yet.
