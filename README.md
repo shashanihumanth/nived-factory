@@ -65,7 +65,7 @@ dsh lists the skills to the agent once and leaves the choice to it, so an agent 
 
 Factory also changes two settings for these skills, unless you have set them in Standard. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
 
-Impeccable uses its own program for checks and screenshots. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+Impeccable uses its own program for checks and screenshots. Screenshots need Chrome, which cannot start inside dsh's sandbox, so dsh asks for your approval for each one. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
 
 ## Web search
 
