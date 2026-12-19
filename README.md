@@ -16,13 +16,12 @@ The project is at an early stage. It currently has one component:
 
 ## Install
 
-Build it from a checkout, then add it to the web profile:
+Install it from a checkout (`pnpm install` also builds it), then add it to the web profile:
 
 ```sh
 git clone https://github.com/shashanihumanth/nived-factory.git
 cd nived-factory
 pnpm install
-pnpm build
 dsh plugin --profile web add .
 ```
 
