@@ -40,13 +40,15 @@ dsh plugin --profile web remove nived-factory
 
 ## Factory preset
 
-Choose **Factory** in the preset picker when you start a session, or make it the default in **Settings**. It has everything Standard mode has, and the plugin's skills appear only there, so dsh's own presets stay unchanged.
+Choose **Factory** in the preset picker when you start a session, or make it the default in **Settings → Agent presets**. It has everything Standard mode has, and the plugin's skills appear only there, so dsh's own presets stay unchanged.
 
 Factory reads Standard when dsh starts. After a dsh update, or after you change Standard, restart dsh and Factory has the same changes.
 
 Factory needs a profile that has the Standard preset, such as `web`. In `dsh headless`, which has no Standard preset, this component reports that it did not start and everything else works; switch it off there to hide the message.
 
 A session keeps the preset it started with. If you switch this component off and restart dsh, you can still read Factory sessions, but they cannot continue until you switch it on and restart again.
+
+If Factory is your default preset, choose another default before you switch this component off or uninstall the plugin. Otherwise every new session fails with `Unknown agent preset: factory` until you choose one.
 
 ## Web search
 
