@@ -49,10 +49,24 @@ jobs:
       - name: Start dsh web and check that every component activates
         run: |
           dsh plugin --profile web add ./nived-factory.tgz
+          # dsh prints nothing when a row inside a preset fails, so a small plugin asks it.
+          cat > preset-check.mjs <<'EOF'
+          export const name = 'preset-check'
+          export const inject = ['agentPresets', 'loader']
+          export function apply(ctx) {
+            ctx.loader.await().then(() => ctx.agentPresets.list()).then((presets) => {
+              const factory = presets.find(({ id }) => id === 'factory')
+              console.log('preset-check:', factory && !factory.broken ? 'ok' : factory?.broken ?? 'missing')
+            })
+          }
+          EOF
+          printf -- '- insert:\n    - id: preset-check\n      name: %s\n' "$PWD/preset-check.mjs" > ~/.dsh/profiles/web/cordis.patch.yml
           timeout 60 dsh web --no-open > web.log 2>&1 &
           # dsh prints components that did not activate, then its address.
           timeout 60 sh -c 'until grep -q "^dsh web: http" web.log; do sleep 1; done'
           ! grep -A 2 '^nived-factory' web.log
+          timeout 30 sh -c 'until grep "^preset-check:" web.log; do sleep 1; done'
+          grep -q '^preset-check: ok$' web.log
       - name: Check that Factory's settings still match Standard's rows
         run: |
           standard=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml

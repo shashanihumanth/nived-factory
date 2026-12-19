@@ -1,13 +1,24 @@
-/** Fetches the program behind the Impeccable skill, which agents cannot do themselves inside dsh's sandbox. */
+/** Lets the Impeccable skill work inside dsh's sandbox, where agents cannot fetch its program or start a browser. */
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-system-prompt'
 
 export const name = 'nived-factory-impeccable-engine'
+export const inject = ['systemPrompt']
 
 const LAUNCHER = fileURLToPath(new URL('../skills/impeccable/scripts/impeccable', import.meta.url))
 
+// Without this rule, agents work around a failed screenshot by turning off the browser's own protection.
+const BROWSER_RULE = 'Browsers such as Chrome cannot start inside the command sandbox. When a command that needs one fails, such as `impeccable shot`, run the same command again with `sandbox_permissions` so that the user can approve it. Never turn off the browser\'s own sandbox, for example with `--no-sandbox`. If approval is refused or unavailable, stop trying to start a browser: do not look for a workaround, continue without it and tell the user.'
+
 export function apply(ctx: Context): void {
+  ctx.systemPrompt.section({
+    name,
+    order: ctx.systemPrompt.getSectionOrder('TOOL_BASH') + 1,
+    text: BROWSER_RULE,
+  })
+
   // Its update notice offers a command that installs a second copy of the skill in every dsh mode.
   process.env.IMPECCABLE_NO_UPDATE_CHECK ??= '1'
 
