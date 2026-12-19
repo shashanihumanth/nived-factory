@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Nived Factory",
+    "description": "Turn DeepSeek Harness into a software factory. One plugin made of separate components that you can switch on or off.",
+    "detail": "docs/DETAIL.md"
+  }
+}
