@@ -3,9 +3,10 @@
       name: nived-factory/skills
     - id: nived-factory-web-search
       name: nived-factory/web-search
+    - id: nived-factory-web-fetch
+      name: nived-factory/web-fetch
 
-# A patch replaces the whole config of a row, so this restates dsh's own fetchProvider.
 - id: web
   config:
     searchProvider: searxng
-    fetchProvider: http
+    fetchProvider: full-page
