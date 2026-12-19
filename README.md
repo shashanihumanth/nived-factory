@@ -6,7 +6,7 @@ The project is at an early stage. It currently has three components:
 
 | Component | What it adds |
 |---|---|
-| Skills | The skills packaged with the plugin, available in every session |
+| Factory | A preset with everything in Standard mode, plus the skills packaged with the plugin |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 
@@ -37,6 +37,16 @@ To uninstall:
 ```sh
 dsh plugin --profile web remove nived-factory
 ```
+
+## Factory preset
+
+Choose **Factory** in the preset picker when you start a session, or make it the default in **Settings**. It has everything Standard mode has, and the plugin's skills appear only there, so dsh's own presets stay unchanged.
+
+Factory reads Standard when dsh starts. After a dsh update, or after you change Standard, restart dsh and Factory has the same changes.
+
+Factory needs a profile that has the Standard preset, such as `web`. In `dsh headless`, which has no Standard preset, this component reports that it did not start and everything else works; switch it off there to hide the message.
+
+A session keeps the preset it started with. If you switch this component off and restart dsh, you can still read Factory sessions, but they cannot continue until you switch it on and restart again.
 
 ## Web search
 
@@ -78,11 +88,11 @@ Restart dsh after a build to load the new code.
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
 | `src/` | One module for each component |
-| `skills/` | Packaged skills, one `<name>/SKILL.md` each |
+| `skills/` | Skills for Factory sessions, one `<name>/SKILL.md` each |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `docs/` | The plugin page's detail document |
 
-To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`.
+To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts and hooks belong in the Factory preset instead: add skills to `skills/`, and plugin rows to `src/preset.ts`.
 
 ## License
 
