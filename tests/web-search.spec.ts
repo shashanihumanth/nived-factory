@@ -54,6 +54,22 @@ test('maps results, encodes the query and unregisters on unload', async (t) => {
   assert.deepEqual(ctx.web.listProviders().search, [])
 })
 
+test('searches for words that SearXNG would read as commands', async (t) => {
+  const { ctx, requests } = await setup(t, { body: { results: [], unresponsive_engines: [] } })
+  const queries = {
+    'css :has selector': 'css has selector',
+    '!npm ci': 'npm ci',
+    'what does !!g mean': 'what does g mean',
+    'latency <5 ms': 'latency 5 ms',
+    'a != b := c !! <div> std::map x:y': 'a != b := c !! <div> std::map x:y',
+  }
+  for (const query of Object.keys(queries)) await ctx.web.search({ query })
+  assert.deepEqual(
+    requests.map(url => new URL(url, 'http://localhost').searchParams.get('q')),
+    Object.values(queries),
+  )
+})
+
 test('tells no results apart from every engine failing', async (t) => {
   const partial = await setup(t, { body: { results: [], unresponsive_engines: [['alpha', 'timeout']] } })
   assert.deepEqual(await partial.ctx.web.search({ query: 'x' }), { sources: [], truncated: false })
@@ -73,7 +89,7 @@ test('reports bad answers and never follows a redirect', async (t) => {
   ]
   for (const { message, ...answer } of cases) {
     const { ctx, requests } = await setup(t, answer)
-    await assert.rejects(ctx.web.search({ query: '!!g x' }), { code: 'WEB_PROVIDER_ERROR', message })
+    await assert.rejects(ctx.web.search({ query: 'x' }), { code: 'WEB_PROVIDER_ERROR', message })
     assert.equal(requests.length, 1)
   }
 })
@@ -85,8 +101,10 @@ test('reports an unreachable instance and a cancelled search', async (t) => {
   await assert.rejects(ctx.web.search({ query: 'x' }), { code: 'WEB_PROVIDER_ERROR', message: /Cannot reach SearXNG/ })
 })
 
-test('rejects an address that is not http or https', async () => {
+test('rejects an address that is not http or that holds a password', async () => {
   const ctx = new Context()
   await ctx.plugin(WebRuntime, {})
   await assert.rejects(async () => { await ctx.plugin(webSearch, { baseURL: 'file:///etc' }) }, /http or https/)
+  await assert.rejects(async () => { await ctx.plugin(webSearch, { baseURL: 'http://user:secret@localhost' }) }, (error: Error) =>
+    /username or password/.test(error.message) && !error.message.includes('secret'))
 })
