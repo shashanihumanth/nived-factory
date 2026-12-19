@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import type { Config as PresetConfig } from '@deepseek-ai/dsh-agent-preset'
-import SkillRegistry from '@deepseek-ai/dsh-skill'
+import SkillRegistry, { isModelInvocable } from '@deepseek-ai/dsh-skill'
 import * as skillFilesystem from '@deepseek-ai/dsh-skill-filesystem'
 import * as preset from '../src/preset.ts'
 
@@ -34,7 +34,10 @@ test('declares Factory as Standard plus its own rows and withdraws it on unload'
   assert.equal(factory.name, 'Factory')
   assert.deepEqual(factory.plugins.slice(0, 2), standardPlugins)
   assert.notEqual(factory.plugins[0], standardPlugins[0], 'Factory must not share row objects with Standard')
-  assert.deepEqual(factory.plugins.slice(2).map(({ id }) => id), ['nived-factory-skills'])
+  assert.deepEqual(
+    factory.plugins.slice(2).map(({ id }) => id),
+    ['nived-factory-skills', 'nived-factory-skill-reminder', 'nived-factory-impeccable-engine'],
+  )
 
   await plugin.dispose()
   assert.deepEqual(registered, [])
@@ -42,6 +45,24 @@ test('declares Factory as Standard plus its own rows and withdraws it on unload'
 
 test('fails with the reason when the profile has no Standard preset', async () => {
   await assert.rejects(load([{ id: 'web' }]), /needs the Standard preset/)
+})
+
+test('adds the settings that skills need, inside groups too, unless Standard sets them', async () => {
+  const rows = [
+    { id: 'tool-skill', name: 'skill' },
+    { id: 'delegation', name: 'cordis:group', config: [
+      { id: 'tool-subagent', name: 'subagent', config: { provider: 'spawn' } },
+      { id: 'tool-subagent-fork', name: 'subagent', config: { provider: 'fork', maxDepth: 5 } },
+    ] },
+  ]
+  const { registered } = await load([{ id: 'preset-standard', config: { plugins: rows } }])
+  assert.deepEqual(registered[0]?.plugins.slice(0, 2), [
+    { id: 'tool-skill', name: 'skill', config: { catalogDescriptionMaxLength: 1024 } },
+    { id: 'delegation', name: 'cordis:group', config: [
+      { id: 'tool-subagent', name: 'subagent', config: { provider: 'spawn', maxDepth: 2 } },
+      { id: 'tool-subagent-fork', name: 'subagent', config: { provider: 'fork', maxDepth: 5 } },
+    ] },
+  ])
 })
 
 test('publishes the packaged skills', async () => {
@@ -52,7 +73,19 @@ test('publishes the packaged skills', async () => {
   await ctx.plugin(skillFilesystem, row?.config as skillFilesystem.Config)
 
   const listed = await ctx.skills.list()
-  assert.deepEqual(listed.map(({ name, source }) => ({ name, source })), [{ name: 'nived-factory', source: 'bundled' }])
-  const loaded = await ctx.skills.get('nived-factory')
-  assert.match(loaded?.content ?? '', /^# Nived Factory/m)
+  const names = (modelInvoked: boolean) =>
+    listed.filter(skill => isModelInvocable(skill) === modelInvoked).map(({ name }) => name).sort()
+  assert.deepEqual(names(true), [
+    'code-review', 'codebase-design', 'diagnosing-bugs', 'domain-modeling', 'grilling', 'impeccable',
+    'pr', 'prototype', 'research', 'tdd', 'wizard', 'writing-for-agents',
+  ])
+  assert.deepEqual(names(false), [
+    'ask-matt', 'grill-me', 'grill-with-docs', 'handoff', 'implement', 'implement-spec',
+    'improve-codebase-architecture', 'retro', 'setup-matt-pocock-skills', 'teach', 'to-questionnaire',
+    'to-spec', 'to-tickets', 'triage', 'wait-what', 'wayfinder',
+  ])
+  for (const { name, description } of listed) {
+    assert.ok(description.length <= 1024, `${name}: dsh would cut the description short`)
+    assert.ok((await ctx.skills.get(name))?.content, `${name} has no instructions`)
+  }
 })

@@ -6,7 +6,7 @@ The project is at an early stage. It currently has three components:
 
 | Component | What it adds |
 |---|---|
-| Factory | A preset with everything in Standard mode, plus the skills packaged with the plugin |
+| Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 
@@ -50,6 +50,23 @@ A session keeps the preset it started with. If you switch this component off and
 
 If Factory is your default preset, choose another default before you switch this component off or uninstall the plugin. Otherwise every new session fails with `Unknown agent preset: factory` until you choose one.
 
+## Skills
+
+Factory sessions have two sets of skills, packaged exactly as their authors publish them:
+
+- [Matt Pocock's skills](https://github.com/mattpocock/skills), all 27 from Engineering and Productivity. Run `/setup-matt-pocock-skills` once in each repository before you use the engineering ones. `/ask-matt` tells you which skill fits your situation.
+- [Impeccable](https://github.com/pbakaus/impeccable), for designing and improving user interfaces. Run `/impeccable init` once in each project.
+
+You can start any skill by typing `/` and its name. The agent also starts these 12 by itself when they fit the task:
+
+`code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grilling`, `impeccable`, `pr`, `prototype`, `research`, `tdd`, `wizard`, `writing-for-agents`
+
+dsh lists the skills to the agent once and leaves the choice to it, so an agent can skip one. Factory therefore adds a short reminder to each of your messages. It makes skipping rare, not impossible: if it happens, name the skill.
+
+Factory also changes two settings for these skills, unless you have set them in Standard. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
+
+Impeccable uses its own program for checks and screenshots. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+
 ## Web search
 
 This component makes SearXNG the provider for dsh's `web_search` tool. If SearXNG is down, the search fails with a clear error and never falls back to a paid API.
@@ -90,12 +107,14 @@ Restart dsh after a build to load the new code.
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
 | `src/` | One module for each component |
-| `skills/` | Skills for Factory sessions, one `<name>/SKILL.md` each |
+| `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `docs/` | The plugin page's detail document |
 
-To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts and hooks belong in the Factory preset instead: add skills to `skills/`, and plugin rows to `src/preset.ts`.
+To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
+
+Do not edit `skills/` by hand. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The packaged skills keep their own licences: MIT for Matt Pocock's skills and Apache 2.0 for Impeccable, both in [`licenses/`](licenses).

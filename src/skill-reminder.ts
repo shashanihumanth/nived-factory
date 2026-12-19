@@ -1,0 +1,31 @@
+/** Reminds the model on every user message to load matching skills, because dsh lists them only once per session. */
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-agent'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
+
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'nived-factory-skill-reminder': { kind: 'nived-factory-skill-reminder', form: 'instructions' }
+  }
+}
+
+export const name = 'nived-factory-skill-reminder'
+export const inject = ['agents']
+
+// Tested wording: without "Step 1" the model often starts exploring, and without "simple" it argues itself out of a skill.
+const REMINDER = `<system-reminder>
+Step 1, before any other tool call, even one that only reads or explores: go through the available skills list and call the \`skill\` tool for every skill that fits this message. One matching phrase in a description is enough. "The task is simple" is never a reason to skip a skill. Skip only skills whose full instructions are already in this conversation. If no skill fits, continue normally. Do not mention this check to the user.
+</system-reminder>`
+
+export function apply(ctx: Context): void {
+  // Prepended so that the reminder comes last, after the skills list and any skill the user invoked.
+  ctx.on('agent/pre-step', async ({ messages }, next) => {
+    const decision = await next()
+    if (decision.kind === 'reject' || !messages.some(({ source }) => source.kind === 'user')) return decision
+    const reminder = createUserMessage({
+      content: [{ type: 'text', text: REMINDER }],
+      source: { kind: name, form: 'instructions' },
+    })
+    return { ...decision, messages: [...decision.messages, reminder] }
+  }, { prepend: true })
+}
