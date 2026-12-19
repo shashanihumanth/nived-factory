@@ -1,7 +1,0 @@
-<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#nived-factory-skills-card)" fill-opacity="0.85" />
-  <path d="M18 13.5C16.5 12.4 14.4 12 12 12V23C14.4 23 16.5 23.4 18 24.5C19.5 23.4 21.6 23 24 23V12C21.6 12 19.5 12.4 18 13.5ZM18 13.5V24.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
-  <defs>
-    <linearGradient id="nived-factory-skills-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#5EE0B5" /><stop offset="1" stop-color="#0E8F7E" /></linearGradient>
-  </defs>
-</svg>
