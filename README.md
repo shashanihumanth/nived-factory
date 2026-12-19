@@ -49,6 +49,10 @@ It expects SearXNG at `http://127.0.0.1:8080`. To use another address, add this 
     baseURL: https://search.example.com
 ```
 
+The address cannot contain a username or password.
+
+SearXNG's own search commands, such as `!npm` or `:en`, are searched as ordinary words. Otherwise a query like `css :has selector` would lose `:has`.
+
 To use another provider, or after you switch this component off, choose one in **Plugins → Web search and fetch**.
 
 ## Develop

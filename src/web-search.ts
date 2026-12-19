@@ -15,6 +15,12 @@ export const Config: z<Config> = z.object({
   baseURL: z.string().default('http://127.0.0.1:8080'),
 })
 
+/**
+ * Prefixes that make SearXNG read a word as a command: `!npm` picks an engine, `!!g` leaves for another site,
+ * `:has` sets a language and `<5` a timeout. The word itself would be missing from the search.
+ */
+const COMMAND_PREFIX = /(?<!\S)(?:[!:]+(?=[\p{L}\p{N}])|<(?=\d+(?!\S)))/gu
+
 interface SearchResponse {
   results: { url?: string | null, title?: string | null, content?: string | null, publishedDate?: string | null }[]
   /** `[engine, reason]` for each engine that failed. */
@@ -30,6 +36,10 @@ export function apply(ctx: Context, { baseURL }: Config): void {
   if (base.protocol !== 'http:' && base.protocol !== 'https:') {
     throw new Error(`${name}: baseURL must be an http or https address`)
   }
+  // Error messages show the address to the model, so it must never hold a secret.
+  if (base.username || base.password) {
+    throw new Error(`${name}: baseURL must not contain a username or password`)
+  }
 
   const provider: WebSearchProvider = {
     id: 'searxng',
@@ -37,7 +47,7 @@ export function apply(ctx: Context, { baseURL }: Config): void {
     description: { en: 'Free search through your own SearXNG instance. No API key needed.' },
     available: () => true,
     async search({ query }, signal) {
-      const path = `search?${new URLSearchParams({ q: query, format: 'json' })}`
+      const path = `search?${new URLSearchParams({ q: query.replace(COMMAND_PREFIX, ''), format: 'json' })}`
       const response = await getJson<SearchResponse>(base, path, 'results', signal)
       const failures = response.unresponsive_engines ?? []
       if (response.results.length === 0 && failures.length > 0) {
@@ -69,7 +79,7 @@ function toSource({ url, title, content, publishedDate }: SearchResponse['result
 /** Reads one SearXNG endpoint whose body must hold an array under `listKey`. */
 async function getJson<T>(base: URL, path: string, listKey: keyof T, signal?: AbortSignal): Promise<T> {
   try {
-    // A `!!` query makes SearXNG redirect to an outside search engine, so redirects are never followed.
+    // A redirect could send the query to another site, so it is never followed.
     const response = await fetch(new URL(path, base), { redirect: 'manual', ...signal ? { signal } : {} })
     if (!response.ok) {
       await response.body?.cancel()
