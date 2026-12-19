@@ -1,6 +1,6 @@
 {
   "name": "nived-factory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn DeepSeek Harness into a software factory.",
   "icon": "./icons/nived-factory.svg",
   "license": "MIT",
@@ -31,6 +31,12 @@
     },
     "./web-search/locale/*.json": "./locale/web-search/*.json",
     "./web-search/icon": "./icons/web-search.svg",
+    "./web-fetch": {
+      "types": "./lib/web-fetch.d.ts",
+      "default": "./lib/web-fetch.js"
+    },
+    "./web-fetch/locale/*.json": "./locale/web-fetch/*.json",
+    "./web-fetch/icon": "./icons/web-fetch.svg",
     "./locale/*.json": "./locale/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
@@ -65,13 +71,16 @@
     "@deepseek-ai/cordis": "~4.2.1",
     "@deepseek-ai/dsh-skill": ">=0.3.0-rc.4 <0.4.0",
     "@deepseek-ai/dsh-skill-filesystem": ">=0.3.0-rc.4 <0.4.0",
-    "@deepseek-ai/dsh-web": ">=0.3.0-rc.4 <0.4.0"
+    "@deepseek-ai/dsh-web": ">=0.3.0-rc.4 <0.4.0",
+    "@deepseek-ai/dsh-web-fetch-http": ">=0.3.0-rc.4 <0.4.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "~4.2.1",
     "@deepseek-ai/dsh-skill": "0.3.0-rc.4",
     "@deepseek-ai/dsh-skill-filesystem": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-tool-web": "0.3.0-rc.4",
     "@deepseek-ai/dsh-web": "0.3.0-rc.4",
+    "@deepseek-ai/dsh-web-fetch-http": "0.3.0-rc.4",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
   },

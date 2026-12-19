@@ -2,12 +2,13 @@
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
 
-The project is at an early stage. It currently has two components:
+The project is at an early stage. It currently has three components:
 
 | Component | What it adds |
 |---|---|
 | Skills | The skills packaged with the plugin, available in every session |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
+| Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 
 ## Requirements
 
@@ -39,7 +40,7 @@ dsh plugin --profile web remove nived-factory
 
 ## Web search
 
-This component makes SearXNG the provider for dsh's `web_search` tool. Web fetch keeps dsh's built-in direct fetch. If SearXNG is down, the search fails with a clear error and never falls back to a paid API.
+This component makes SearXNG the provider for dsh's `web_search` tool. If SearXNG is down, the search fails with a clear error and never falls back to a paid API.
 
 It expects SearXNG at `http://127.0.0.1:8080`. To use another address, add this to `~/.dsh/profiles/web/cordis.patch.yml` and restart dsh:
 
@@ -53,7 +54,15 @@ The address cannot contain a username or password.
 
 SearXNG's own search commands, such as `!npm` or `:en`, are searched as ordinary words. Otherwise a query like `css :has selector` would lose `:has`.
 
-To use another provider, or after you switch this component off, choose one in **Plugins → Web search and fetch**.
+Agents often send several searches at once. SearXNG handles 4 at a time by default; set `GRANIAN_BLOCKING_THREADS=16` on its container to raise that.
+
+## Web fetch
+
+dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, and many documentation sites fill those with scripts and menus. This component uses the same fetcher but first removes scripts, menus and styling, and keeps the page's main content. Up to 200,000 characters of what remains are converted. It sends no credentials, and it cannot read PDFs or pages that need JavaScript or sign-in.
+
+## Choosing another provider
+
+To use another provider for search or fetch, or after you switch one of these components off, choose one in **Plugins → Web search and fetch**.
 
 ## Develop
 

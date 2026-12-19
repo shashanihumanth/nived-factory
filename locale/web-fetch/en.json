@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Web fetch",
+    "description": "Read the main content of long web pages that the built-in fetch cuts short."
+  }
+}
