@@ -67,6 +67,26 @@ Factory also changes two settings for these skills, unless you have set them in 
 
 Impeccable uses its own program for checks and screenshots. Screenshots need Chrome, which cannot start inside dsh's sandbox, so dsh asks for your approval for each one. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
 
+## Delivery
+
+Factory agents take every change from a worktree to a merged pull request, whether or not you use a skill. They do not ask before merging, so CI and the review are what protects your default branch. Tell the agent if you want something else for a task.
+
+| You run | What happens |
+|---|---|
+| A planning skill: `/setup-matt-pocock-skills`, `/grill-me`, `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/improve-codebase-architecture` | The agent finishes the skill, merges any glossary or decision documents, names the next command, and waits. |
+| `/implement`, or no skill | Worktree, build, local checks, `code-review`, pull request, green CI, squash merge, cleanup. |
+| `/implement-spec` | One worker for each ticket, one integration branch and one draft pull request. CI must be green after each ticket is merged. The whole branch is reviewed at the end, then merged with a merge commit. |
+
+With GitHub issues, Factory also adds:
+
+- **Labels** for area (`frontend`, `backend`, `database`, `ci`, `infra`, `docs`), priority (`P1` to `P4`), type and `spec`.
+- **Comments** on each ticket when work starts and when it is done. `/implement-spec` also comments on the spec after each ticket. They appear under your account and say that an AI agent wrote them.
+- **Screenshots** for frontend tickets, shown before and after in a table in the pull request and the ticket. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` before you build the first frontend ticket.
+
+Subagents cannot ask you for approval, so in `/implement-spec` the main agent takes the screenshots and asks you each time. In a session with Full access, the workers take them without asking.
+
+These are instructions that the agent follows, not locks. To make GitHub itself refuse a merge without green CI, add a branch ruleset that requires the checks. For private repositories that needs a paid GitHub plan.
+
 ## Web search
 
 This component makes SearXNG the provider for dsh's `web_search` tool. If SearXNG is down, the search fails with a clear error and never falls back to a paid API.
@@ -107,13 +127,14 @@ Restart dsh after a build to load the new code.
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
 | `src/` | One module for each component |
+| `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `docs/` | The plugin page's detail document |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 
-Do not edit `skills/` by hand. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff.
+Do not edit `skills/` by hand; put your own rules for a skill in `pipeline/skills/`. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff.
 
 ## License
 
