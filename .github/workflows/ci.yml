@@ -39,9 +39,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Install the sandbox program and uv
+      - name: Install the sandbox program, uv and Bundler
         run: |
-          sudo apt-get update && sudo apt-get install --yes bubblewrap
+          sudo apt-get update && sudo apt-get install --yes bubblewrap bundler
           # Ubuntu lets only listed programs create a sandbox without root.
           sudo sysctl --ignore kernel.apparmor_restrict_unprivileged_userns=0
           pipx install uv
