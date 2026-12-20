@@ -36,7 +36,7 @@ test('declares Factory as Standard plus its own rows and withdraws it on unload'
   assert.notEqual(factory.plugins[0], standardPlugins[0], 'Factory must not share row objects with Standard')
   assert.deepEqual(
     factory.plugins.slice(2).map(({ id }) => id),
-    ['nived-factory-skills', 'nived-factory-skill-reminder', 'nived-factory-impeccable-engine'],
+    ['nived-factory-skills', 'nived-factory-pipeline', 'nived-factory-skill-reminder', 'nived-factory-impeccable-engine'],
   )
 
   await plugin.dispose()

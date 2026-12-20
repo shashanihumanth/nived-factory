@@ -1,0 +1,25 @@
+# Factory delivery
+
+Every change to files in a git repository reaches the default branch through these steps, with or without a skill, even a one-line fix. `/implement-spec` and `/wayfinder` bring their own versions. What the user says wins over anything here. A subagent follows the brief it was given instead of this section, and leaves pull requests to the agent that started it.
+
+After a planning skill (setup, grilling, spec, tickets, triage, wayfinder), end your turn and wait. Building starts when the user asks for it.
+
+1. **Worktree.** Before the first edit, run `git fetch origin`, then call `enter_worktree` with a short descriptive `name` and `from: origin/<default branch>`. The name is also the branch. Without that tool, use `git worktree add -b`. Uncommitted changes in the original checkout belong to the user: leave them there, and ask if the task needs them.
+2. **Build** and commit. For a change to what users see, call the `impeccable` skill before the first UI edit and read `{{dir}}/screenshots.md`.
+3. **Check.** Run the checks that CI runs, locally, until they pass.
+4. **Review** code changes with the `code-review` skill; docs-only changes skip it. The fixed point is `origin/<default branch>`. The spec is the ticket, or the user's request when there is none. You have both, so run it without asking.
+   - Required: broken documented standards, and missing, wrong or unrequested behaviour. Fix all of them.
+   - Code smells: fix each one, or write down why it stays.
+   - Then repeat step 3 and review only the fix commits once more. If a required finding is still open after that, stop and tell the user.
+5. **Pull request.** Push and open it, with a body from the `pr` skill plus a `## Review` section: what was found, fixed, and left with the reason. Add `Closes #<n>` for each ticket and copy the ticket's area, priority and type labels.
+6. **Wait for green CI:** `gh pr checks <pr> --watch --fail-fast`. Green means that at least one check ran and all of them passed on the latest commit.
+   - "No checks reported" right after a push means that CI has not started: try again for two minutes.
+   - Red: fix the cause, push, and wait again. After three failed attempts, stop and tell the user.
+   - Conflict: merge the default branch into yours, repeat step 3, push, and wait again.
+7. **Merge** as soon as CI is green, without asking: `gh pr merge <pr> --squash --match-head-commit <commit that passed>`.
+8. **Clean up** what this run created: call `exit_worktree`, then remove the worktree, its local and remote branch, and temporary files. Fast-forward the default branch in the original checkout if it is checked out there and clean. Keep anything with uncommitted work, and tell the user.
+
+Special cases:
+- **No CI:** add a basic workflow for pull requests (the repository's typecheck, lint, test and build commands) to the same pull request. If `docs/agents/issue-tracker.md` says that the user declined CI, passing local checks replace step 6.
+- **No remote:** replace steps 5 to 7 with a local squash merge after the local checks pass. **GitLab:** use the `glab` equivalents.
+- **No commits yet:** make the first commit on the default branch, then start at step 1.
