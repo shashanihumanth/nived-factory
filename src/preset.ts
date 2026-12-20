@@ -23,6 +23,8 @@ const factoryPlugins: PresetConfig['plugins'] = [
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },
+  // Impeccable's own dsh plugin: checks each edited UI file, and all of them before a turn ends.
+  { id: 'nived-factory-impeccable-design-hook', name: 'nived-factory/impeccable-design-hook' },
 ]
 
 /** Settings that the packaged skills need on Standard's own rows. */

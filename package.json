@@ -1,6 +1,6 @@
 {
   "name": "nived-factory",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Turn DeepSeek Harness into a software factory.",
   "icon": "./icons/nived-factory.svg",
   "license": "MIT",
@@ -45,6 +45,7 @@
       "types": "./lib/impeccable-engine.d.ts",
       "default": "./lib/impeccable-engine.js"
     },
+    "./impeccable-design-hook": "./skills/impeccable/dsh-plugin/index.js",
     "./web-search": {
       "types": "./lib/web-search.d.ts",
       "default": "./lib/web-search.js"

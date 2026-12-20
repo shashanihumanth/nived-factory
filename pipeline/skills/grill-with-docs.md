@@ -1,1 +1,1 @@
-Next command: `/to-spec`, or `/implement` for something small.
+Next command: `/to-spec`, or `/implement` for something small. If the plan has a new user interface, first `/impeccable init` when there is no `PRODUCT.md`, then `/impeccable shape`, where the user chooses the look.
