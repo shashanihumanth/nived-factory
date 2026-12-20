@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Turns on GitHub's free protections for the repository in the current directory. The arguments are the CI checks
-# that must pass before a merge. Safe to run again: it updates the ruleset it created.
+# that must pass before a merge; without any, the branch protection stays as it is. Safe to run again: it updates
+# the ruleset it created.
 set -uo pipefail
 
 ruleset='Protect default branch'
@@ -39,6 +40,10 @@ turn_on 'approval before workflows run for outside contributors' -X PUT \
   "$repo/actions/permissions/fork-pr-contributor-approval" -f approval_policy=all_external_contributors
 turn_on 'CodeQL code scanning' -X PATCH "$repo/code-scanning/default-setup" -f state=configured
 
+if [ $# = 0 ]; then
+  echo 'skipped: protected default branch: name the CI checks that must pass'
+  exit "$failed"
+fi
 if ! id=$(gh api "$repo/rulesets" --jq ".[] | select(.name == \"$ruleset\") | .id"); then
   echo 'FAILED: protected default branch: could not read the existing rulesets'
   exit 1
@@ -46,19 +51,18 @@ fi
 body=$(jq -n --arg name "$ruleset" '{
   name: $name, target: "branch", enforcement: "active",
   conditions: { ref_name: { include: ["~DEFAULT_BRANCH"], exclude: [] } },
-  rules: ([
+  rules: [
     { type: "deletion" },
     { type: "non_fast_forward" },
     { type: "pull_request", parameters: {
       required_approving_review_count: 0, dismiss_stale_reviews_on_push: false, require_code_owner_review: false,
-      require_last_push_approval: false, required_review_thread_resolution: false } }
-  ] + if $ARGS.positional == [] then [] else [
+      require_last_push_approval: false, required_review_thread_resolution: false } },
     { type: "required_status_checks", parameters: {
-      strict_required_status_checks_policy: false,
+      strict_required_status_checks_policy: true,
       required_status_checks: [$ARGS.positional[] | { context: . }] } }
-  ] end)
+  ]
 }' --args "$@") || exit 1
 target=(-X POST "$repo/rulesets")
 [ -z "$id" ] || target=(-X PUT "$repo/rulesets/$id")
-turn_on "protected default branch, required checks: ${*:-none}" "${target[@]}" --input - <<<"$body"
+turn_on "protected default branch, required checks: $*" "${target[@]}" --input - <<<"$body"
 exit "$failed"

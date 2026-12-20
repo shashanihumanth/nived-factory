@@ -13,7 +13,7 @@ In a public repository anyone can write issues, comments, pull requests and comm
 
 Commits, branches, issues, comments, pull requests and screenshots are public the moment they are sent, and deleting them does not undo that.
 
-- Before each push, read `git diff origin/<default branch>...HEAD` for keys, tokens, passwords, `.env` files, personal data, private addresses and paths such as `/home/<name>`.
+- Before each push, read every commit you are about to publish, with `git log -p origin/<default branch>..HEAD`, for keys, tokens, passwords, `.env` files, personal data, private addresses and paths such as `/home/<name>`. A secret that a later commit removed is still published with the earlier one, so rewrite those commits before you push.
 - If a secret was pushed, stop and tell the user at once: it must be revoked, because removing the commit is not enough.
 - When GitHub's push protection blocks a push, remove the secret from the commits. Never bypass the block.
 - A security hole in released code is not described in a public issue or pull request before the fix is out. Tell the user, who can open a private security advisory.
@@ -29,8 +29,9 @@ Commits, branches, issues, comments, pull requests and screenshots are public th
 
 `bash "<folder of this file>/protect-repository.sh" <check name>...`, inside the repository, turns on what GitHub offers for free. The check names are the CI jobs that must pass, as `gh pr checks` shows them. It changes the repository's settings, so show the user this list and get a yes first:
 
-- The default branch accepts changes only through pull requests whose named checks pass. This also applies to the user. Force pushes and deletion are blocked.
+- The default branch accepts changes only through pull requests whose named checks pass on top of its latest commit. This also applies to the user. Force pushes and deletion are blocked.
 - Alerts and automatic fix pull requests for vulnerable dependencies.
+- Workflows get a read-only token unless they ask for more. A workflow that publishes or pushes needs its own `permissions:` first, so check for those.
 - In public repositories: secret scanning with push protection, CodeQL code scanning, private vulnerability reports, and approval before workflows run for outside contributors.
 
-In private repositories on a free plan, only the dependency alerts are available. When a required CI job is renamed, run the script again with the new name, or pull requests will wait forever for the old one.
+In private repositories on a free plan, only the dependency alerts and the read-only token are available. Without check names, the script leaves the branch protection as it is. When a required CI job is renamed, run the script again with the new name, or pull requests will wait forever for the old one.
