@@ -3,7 +3,7 @@
 Frontend work shows its result as images in the pull request's Evidence section and in the ticket's report. Other work keeps test output as its evidence.
 
 1. Create the folder `$(git rev-parse --path-format=absolute --git-common-dir)/factory/<branch>`. Git never tracks it, and the sandbox allows writing there.
-2. Run the app with test data only, and capture each changed view at desktop (1440x900) and mobile (390x844) size: `impeccable shot <url> --viewport 1440x900,390x844 --out <folder>/<view>/after`. It names the files by size, so give each view, and its before and after, a folder of its own. The browser needs the user's approval to start.
+2. Run the app with test data only, and capture each changed view at desktop (1440x900) and mobile (390x844) size: `impeccable shot <url> --viewport 1440x900,390x844 --out <folder>/<view>/after`. It names the files by size, so give each view, and its before and after, a folder of its own. The program is `../skills/impeccable/scripts/impeccable`, seen from the folder of this file. The browser needs the user's approval to start.
 3. Capture "before" into `<folder>/<view>/before`, from the commit the branch started at. Do it before you change the view. For a view that did not exist, write "New" instead.
 4. Open each image and confirm that it shows the change, not an error page or a loading state.
 5. Write the body to a file in the same folder, with the images referenced by their path from that file in this table:
