@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -79,28 +79,68 @@ test('names only packaged skills and files that exist', async () => {
   }
 })
 
-test('creates only the labels that are missing, whatever their case', () => {
-  const bin = mkdtempSync(join(tmpdir(), 'ensure-labels-'))
+/** Runs a pipeline script against a fake `git` and `gh`; returns its result and every `gh` call that changes something. */
+function runScript(script: string, args: string[], gh: string) {
+  const bin = mkdtempSync(join(tmpdir(), 'pipeline-script-'))
   try {
-    const log = join(bin, 'created')
-    writeFileSync(join(bin, 'git'), '#!/bin/sh\necho https://github.com/example/repo\n')
-    writeFileSync(join(bin, 'gh'), `#!/bin/sh
-case "$1 $2" in
-  "repo view") echo https://github.com/example/repo ;;
-  "label list") printf 'bug\\nFrontend\\np1\\n' ;;
-  "label create") echo "$3" >> '${log}' ;;
-esac
-`)
-    chmodSync(join(bin, 'git'), 0o755)
-    chmodSync(join(bin, 'gh'), 0o755)
-    const { status, stderr } = spawnSync('bash', [join(root, 'pipeline/ensure-labels.sh')], {
+    const log = join(bin, 'log')
+    writeFileSync(log, '')
+    writeFileSync(join(bin, 'git'), '#!/bin/sh\necho https://github.com/example/repo\n', { mode: 0o755 })
+    writeFileSync(join(bin, 'gh'), `#!/bin/sh\nlog='${log}'\n${gh}`, { mode: 0o755 })
+    const result = spawnSync('bash', [join(root, 'pipeline', script), ...args], {
       encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
     })
-    assert.equal(status, 0, stderr)
-    assert.deepEqual(readFileSync(log, 'utf8').trim().split('\n'), [
-      'backend', 'database', 'ci', 'infra', 'docs', 'P2', 'P3', 'P4', 'enhancement', 'spec',
-    ])
+    return { ...result, calls: readFileSync(log, 'utf8').trim().split('\n') }
   } finally {
     rmSync(bin, { recursive: true })
   }
+}
+
+test('creates only the labels that are missing, whatever their case', () => {
+  const { status, stderr, calls } = runScript('ensure-labels.sh', [], `
+case "$1 $2" in
+  "repo view") echo https://github.com/example/repo ;;
+  "label list") printf 'bug\\nFrontend\\np1\\n' ;;
+  "label create") echo "$3" >> "$log" ;;
+esac
+`)
+  assert.equal(status, 0, stderr)
+  assert.deepEqual(calls, ['backend', 'database', 'ci', 'infra', 'docs', 'P2', 'P3', 'P4', 'enhancement', 'spec'])
+})
+
+/** A `gh` for a repository with the given visibility and ruleset id, where the call matching `broken` fails. */
+const fakeRepository = (visibility: string, rulesetId: string, broken = 'nothing') => `
+case "$*" in
+  *nameWithOwner*) echo example/repo ;;
+  *visibility*) echo ${visibility} ;;
+  *rulesets\\ --jq*) echo ${rulesetId} ;;
+  *${broken}*) echo "not allowed" >&2; exit 1 ;;
+  *--input*) echo "$* $(tr -d ' \\n')" >> "$log" ;;
+  *) echo "$*" >> "$log" ;;
+esac
+`
+
+test('protects a public repository and updates its own ruleset', () => {
+  const created = runScript('protect-repository.sh', ['test', 'Lint and build'], fakeRepository('PUBLIC', ''))
+  assert.equal(created.status, 0, created.stdout + created.stderr)
+  assert.equal(created.calls.length, 8)
+  const ruleset = created.calls.at(-1) ?? ''
+  assert.match(ruleset, /-X POST repos\/example\/repo\/rulesets /)
+  assert.match(ruleset, /"required_status_checks":\[\{"context":"test"\},\{"context":"Lintandbuild"\}\]/)
+
+  const updated = runScript('protect-repository.sh', [], fakeRepository('PUBLIC', '7'))
+  assert.match(updated.calls.at(-1) ?? '', /-X PUT repos\/example\/repo\/rulesets\/7 /)
+  assert.doesNotMatch(updated.calls.at(-1) ?? '', /required_status_checks/)
+})
+
+test('keeps going after a failed protection but reports it, and skips what private repositories lack', () => {
+  const failing = runScript('protect-repository.sh', ['test'], fakeRepository('PUBLIC', '', 'default-setup'))
+  assert.equal(failing.status, 1)
+  assert.match(failing.stdout, /FAILED: CodeQL code scanning: not allowed/)
+  assert.match(failing.stdout, /on: protected default branch/)
+
+  const hidden = runScript('protect-repository.sh', ['test'], fakeRepository('PRIVATE', ''))
+  assert.equal(hidden.status, 0)
+  assert.equal(hidden.calls.length, 3)
+  assert.match(hidden.stdout, /skipped/)
 })

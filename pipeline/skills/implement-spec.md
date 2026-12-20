@@ -17,5 +17,5 @@ Factory additions to this skill, for a GitHub tracker. They replace the skill's 
 1. Review the integration branch with `code-review`. The fixed point is `origin/<default branch>`; the spec is the spec issue and its tickets. Apply the review rules of the Factory delivery steps: one worker fixes the findings, then one more review covers only the fix commits.
 2. Write the final pull request body with the `pr` skill, plus the `## Review` section. Its Evidence section has the screenshot tables of all `frontend` tickets, attached again from the notes folder.
 3. Mark the pull request ready. When CI is green on its latest commit, merge it without asking: `gh pr merge <pr> --merge --match-head-commit <commit that passed>`. The merge commit keeps each ticket's history; use `--squash` if the repository does not allow merge commits.
-4. Confirm that the spec and all tickets are closed, and post a final comment on the spec.
+4. Confirm that the spec and all tickets are closed, and post a final comment on the spec. Update the About section if `{{dir}}/readme.md` calls for it.
 5. Clean up what this run created: every ticket and integration worktree, their local and remote branches, and the notes folder. Keep anything with uncommitted work, and tell the user.
