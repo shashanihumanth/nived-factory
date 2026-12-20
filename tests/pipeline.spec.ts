@@ -128,9 +128,12 @@ test('protects a public repository and updates its own ruleset', () => {
   assert.match(ruleset, /-X POST repos\/example\/repo\/rulesets /)
   assert.match(ruleset, /"required_status_checks":\[\{"context":"test"\},\{"context":"Lintandbuild"\}\]/)
 
-  const updated = runScript('protect-repository.sh', [], fakeRepository('PUBLIC', '7'))
+  const updated = runScript('protect-repository.sh', ['test'], fakeRepository('PUBLIC', '7'))
   assert.match(updated.calls.at(-1) ?? '', /-X PUT repos\/example\/repo\/rulesets\/7 /)
-  assert.doesNotMatch(updated.calls.at(-1) ?? '', /required_status_checks/)
+
+  const unnamed = runScript('protect-repository.sh', [], fakeRepository('PUBLIC', '7'))
+  assert.equal(unnamed.status, 0)
+  assert.ok(!unnamed.calls.some(call => call.includes('rulesets')), 'a run without names must not weaken the ruleset')
 })
 
 test('keeps going after a failed protection but reports it, and skips what private repositories lack', () => {
