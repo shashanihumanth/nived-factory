@@ -9,6 +9,7 @@ A fresh reviewer judges the finished interface from its screenshots. It catches 
    - The look: `DESIGN.md`, the brief in `.impeccable/surfaces/` with its direction contract, and the sketch that the user chose. The sketch fixes composition, palette and type; its placeholder content does not count.
    - The list of screenshots. They replace `.impeccable/review/`, and all of them are required.
    - The main interface files, the findings that the design checks left open, and `../skills/impeccable/reference/craft-floor.md`. For a native interface, also `ios.md` or `android.md` from that folder, and that no automatic check ran.
+   - The brief's seed reference comes from `/impeccable shape`, whose record is deleted with its worktree. Accept it as written: do not run `concept-seed --check-seed` or look for the record.
    - This is a code-led build without image generation. If the screens extend an existing look, judge them against `DESIGN.md` and expect no seed reference.
    - Start the reply with how many screenshots you could open and see.
 3. **Act on its first word:**
