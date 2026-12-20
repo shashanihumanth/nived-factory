@@ -85,7 +85,9 @@ With GitHub issues, Factory also adds:
 
 Subagents cannot ask you for approval, so in `/implement-spec` the main agent takes the screenshots and asks you each time. In a session with Full access, the workers take them without asking.
 
-These are instructions that the agent follows, not locks. To make GitHub itself refuse a merge without green CI, add a branch ruleset that requires the checks. For private repositories that needs a paid GitHub plan.
+Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
+
+These are instructions that the agent follows, not locks. For real locks, let `/setup-matt-pocock-skills` protect the repository: GitHub then refuses a merge without green CI, scans for secrets and vulnerable dependencies, and accepts private vulnerability reports. This is free for public repositories. Private ones on a free plan only get the dependency alerts.
 
 ## Web search
 
