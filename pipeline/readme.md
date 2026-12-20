@@ -18,7 +18,7 @@ Write for someone who has never seen the project, in short, plain sentences. Use
 5. Install, then usage with the smallest example that works.
 6. Configuration: each option, its default and its effect.
 7. Development: how to run, test and build it.
-8. Contributing, and Security with a link to `SECURITY.md`, in public repositories.
+8. Contributing, and Security with a link to `SECURITY.md`, when those files exist.
 9. License.
 
 - Run every command you write down, in a clean checkout where possible, and correct the README until they work.
@@ -37,6 +37,8 @@ Write for someone who has never seen the project, in short, plain sentences. Use
 Read it back with `gh repo view --json description,homepageUrl,repositoryTopics`.
 
 ## Files for a public repository
+
+Offer these during setup, or add them when the user asks. A pull request for something else leaves them out.
 
 - `LICENSE`: without one, nobody may legally use the code. The user chooses it; suggest MIT for general use, or Apache-2.0 when patents matter.
 - `SECURITY.md`: how to report a vulnerability privately, with a link to the repository's `security/advisories/new` page, and which versions get fixes.
