@@ -4,12 +4,16 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { describe, test } from 'node:test'
+import { after, describe, test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import { loadShell, run, temporaryFolder } from './shell-harness.ts'
 
-process.env.XDG_CACHE_HOME = temporaryFolder()
+const root = temporaryFolder()
+process.env.XDG_CACHE_HOME = root
+// Also proves that the user can delete the tools folder.
+after(() => rmSync(root, { recursive: true }))
 
 interface Project { program: string, command: string, files?: Record<string, string> }
 
@@ -67,20 +71,39 @@ const projects: Record<string, Project> = {
   PHP: { program: 'composer', files: { 'composer.json': '{"require":{"psr/log":"^3"}}' }, command: 'composer install && test -d vendor/psr/log' },
 }
 
+/** Creates a workspace with the given files. */
+function createWorkspace(files: Record<string, string> = {}): string {
+  const workspace = mkdtempSync(join(root, 'workspace-'))
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(workspace, path)), { recursive: true })
+    writeFileSync(join(workspace, path), text)
+  }
+  return workspace
+}
+
 const installed = (program: string) => spawnSync('sh', ['-c', `command -v ${program}`]).status === 0
+const skipWithout = (program: string) =>
+  !process.env.REQUIRE_ALL_TOOLCHAINS && !installed(program) && `${program} is not installed`
 
 describe('builds inside the sandbox', { concurrency: 4 }, () => {
-  for (const [language, { program, command, files = {} }] of Object.entries(projects)) {
-    const skip = !process.env.REQUIRE_ALL_TOOLCHAINS && !installed(program) && `${program} is not installed`
-    test(language, { skip, timeout: 240_000 }, async () => {
-      const workspace = temporaryFolder()
-      for (const [path, text] of Object.entries(files)) {
-        mkdirSync(dirname(join(workspace, path)), { recursive: true })
-        writeFileSync(join(workspace, path), text)
-      }
-      const { code, output } = await run(await loadShell('workspace-write'), workspace, command)
+  for (const [language, { program, command, files }] of Object.entries(projects)) {
+    test(language, { skip: skipWithout(program), timeout: 240_000 }, async () => {
+      const { code, output } = await run(await loadShell('workspace-write'), createWorkspace(files), command)
       assert.equal(code, 0, output)
       assert.doesNotMatch(output, /read-only file system|EROFS/i)
     })
   }
+
+  test('Gradle for two agents at once', { skip: skipWithout('gradle'), timeout: 240_000 }, async () => {
+    const shell = await loadShell('workspace-write')
+    const files = { 'settings.gradle': '', 'build.gradle': 'tasks.register("write") { doLast { file("done").text = "" } }\n' }
+    const first = createWorkspace(files)
+    const running = run(shell, first, 'gradle write && sleep 15')
+    while (!existsSync(join(first, 'done'))) await delay(200)
+    // Time for a background process to become idle, and so free for the next build.
+    await delay(2_000)
+    const second = await run(shell, createWorkspace(files), 'gradle write')
+    assert.equal(second.code, 0, second.output)
+    assert.equal((await running).code, 0)
+  })
 })

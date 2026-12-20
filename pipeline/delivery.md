@@ -23,6 +23,7 @@ A `<compacted-summary>` in the conversation means that the rules of the skill yo
 8. **Clean up** what this run created: call `exit_worktree`, then remove the worktree, its local and remote branch, and temporary files. Fast-forward the default branch in the original checkout if it is checked out there and clean. Update the GitHub About section if `{{dir}}/readme.md` calls for it. Keep anything with uncommitted work, and tell the user.
 
 Special cases:
+- **Missing language or tool:** before you build, check that the compilers and tools the project needs are installed. The sandbox cannot install them system-wide, so if one is missing, stop, name it and give the user the command that installs it. Never change the stack to get around it.
 - **No CI:** if the repository has no workflow for pull requests, add a basic one (the repository's typecheck, lint, test and build commands) to the same pull request. If it has one that skips the files you changed, or `docs/agents/issue-tracker.md` says that the user declined CI, passing local checks replace step 6.
 - **No remote:** replace steps 5 to 7 with a local squash merge after the local checks pass. **GitLab:** use the `glab` equivalents.
 - **No commits yet:** make the first commit on the default branch, then start at step 1.

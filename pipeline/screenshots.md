@@ -18,4 +18,10 @@ Frontend work shows its result as images in the pull request's Evidence section 
 6. Post it with one `--attach` for each image: `gh pr create --body-file <file> --attach <image> --attach <image>`. `gh issue comment`, `gh pr comment` and `gh pr edit` take the same flags. `gh` uploads the images and replaces the paths with their addresses.
 7. Read the published body back. Done when every image is a `https://github.com/user-attachments/` address inside the table.
 
+## Interfaces that are not web pages
+
+The `screenshot` tool opens web pages only. For a mobile, desktop or terminal interface, skip it and use what the platform offers, such as `adb exec-out screencap -p`, `xcrun simctl io booted screenshot` or the UI test framework's own screenshots, at the sizes that matter there. Store and post them in the same way. If nothing can capture it here, for example because there is no emulator, say so in the Evidence section, attach the test output, and continue.
+
+## When something is missing
+
 If `gh` has no `--attach` flag, ask the user to update it. If the tool cannot start the browser, say so in the Evidence section and continue without images.
