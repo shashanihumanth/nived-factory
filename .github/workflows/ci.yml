@@ -27,6 +27,28 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
 
+  # Real builds inside dsh's sandbox, with the languages that GitHub's machines already have.
+  toolchains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install the sandbox program, uv and Bundler
+        run: |
+          sudo apt-get update && sudo apt-get install --yes bubblewrap bundler
+          # Ubuntu lets only listed programs create a sandbox without root.
+          sudo sysctl --ignore kernel.apparmor_restrict_unprivileged_userns=0
+          pipx install uv
+      - run: pnpm test:toolchains
+        env:
+          REQUIRE_ALL_TOOLCHAINS: '1'
+
   install:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -70,6 +92,6 @@ jobs:
       - name: Check that Factory's settings still match Standard's rows
         run: |
           standard=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml
-          for row in tool-skill tool-subagent tool-subagent-fork; do grep -q "id: $row$" "$standard"; done
+          for row in tool-bash tool-skill tool-subagent tool-subagent-fork; do grep -q "id: $row$" "$standard"; done
       - name: Check that dsh fetched the Impeccable engine
         run: timeout 60 sh -c 'until ls ~/.impeccable/bin/*/impeccable 2>/dev/null; do sleep 1; done'

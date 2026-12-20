@@ -68,6 +68,21 @@ test('adds the settings that skills need, inside groups too, unless Standard set
   ])
 })
 
+test('gives only Factory\'s bash tool the shell with a tools folder, set up as dsh\'s own', { skip: process.platform === 'win32' }, async () => {
+  const bash = { id: 'tool-bash', name: 'bash', disabled: true }
+  const { registered } = await load([
+    { id: 'bash-sandbox', config: { timeoutMs: 60_000 } },
+    { id: 'preset-standard', config: { plugins: [bash] } },
+  ])
+  assert.deepEqual(registered[0]?.plugins[0], {
+    id: 'nived-factory-shell-group',
+    name: 'cordis:group',
+    group: true,
+    isolate: { shell: true },
+    config: [{ id: 'nived-factory-shell', name: 'nived-factory/shell', config: { timeoutMs: 60_000 } }, bash],
+  })
+})
+
 test('publishes the packaged skills', async () => {
   const { registered } = await load([standardRow])
   const row = registered[0]?.plugins.find(({ id }) => id === 'nived-factory-skills')
