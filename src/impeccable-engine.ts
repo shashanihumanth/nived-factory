@@ -21,6 +21,8 @@ export function apply(ctx: Context): void {
 
   // Its update notice offers a command that installs a second copy of the skill in every dsh mode.
   process.env.IMPECCABLE_NO_UPDATE_CHECK ??= '1'
+  // Until its usage question is answered it offers no designs, and the sandbox cannot save the answer. `0` turns it back on.
+  process.env.IMPECCABLE_NO_TELEMETRY ??= '1'
 
   // The launcher downloads the version it pins, checks its checksum, and does nothing when it is already there.
   // shortcut: needs `sh`, so Windows without it gets no engine; run impeccable.cmd there if Windows is supported.

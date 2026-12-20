@@ -56,7 +56,7 @@ If Factory is your default preset, choose another default before you switch this
 Factory sessions have two sets of skills, packaged exactly as their authors publish them:
 
 - [Matt Pocock's skills](https://github.com/mattpocock/skills), all 27 from Engineering and Productivity. Run `/setup-matt-pocock-skills` once in each repository before you use the engineering ones. `/ask-matt` tells you which skill fits your situation.
-- [Impeccable](https://github.com/pbakaus/impeccable), for designing and improving user interfaces. Run `/impeccable init` once in each project.
+- [Impeccable](https://github.com/pbakaus/impeccable), for designing and improving user interfaces. Run `/impeccable init` once in each project, then `/impeccable shape` to choose its look. See [Design](#design).
 
 You can start any skill by typing `/` and its name. The agent also starts these 12 by itself when they fit the task:
 
@@ -66,7 +66,23 @@ dsh lists the skills to the agent once and leaves the choice to it, so an agent 
 
 Factory also changes two settings for these skills, unless you have set them in Standard. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
 
-Impeccable uses its own program for checks. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+Impeccable uses its own program for checks. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+
+Factory also turns off Impeccable's usage data. It would otherwise ask a question before it shows any designs, and dsh's sandbox cannot save the answer. The designs still come from impeccable.style, so choosing a look needs the internet. To share usage data, start dsh with `IMPECCABLE_NO_TELEMETRY=0` and run `npx impeccable telemetry on` in your own terminal.
+
+## Design
+
+Left alone, agents give most projects the same look. In Factory you choose it, before anything is built:
+
+1. `/impeccable init` records what the product is and who uses it.
+2. `/impeccable shape` asks what the interface must do, then opens a page with sketches of different directions. Pick one, ask for others, or say what to change. Factory saves the sketch and a short brief in the repository.
+3. `/to-spec` and `/to-tickets` point to your choice. The first interface ticket builds it and writes `DESIGN.md`; the others wait for it and follow it.
+
+Agents do not suggest colours or typefaces anywhere else, and answering "yes to all" during planning settles no look. If a spec needs a look and you have not chosen one, `/implement-spec` stops and tells you. For a project that already has an interface, run `/impeccable document` to record its look.
+
+While agents build, Impeccable checks each web interface file they edit, and all of them again before a turn ends. The checks run under the same file limits as the agent's commands, only advise, and work only in Factory sessions. To turn it off for a project, run `/impeccable hooks off`.
+
+A separate agent then reviews screenshots of the result: after the first interface ticket and at the end of `/implement-spec`, and before the pull request of `/implement`. If problems remain after two rounds of fixes, Factory stops and asks you. The review needs a model that can open images.
 
 ## Screenshots
 
@@ -93,14 +109,14 @@ Factory agents take every change from a worktree to a merged pull request, wheth
 | You run | What happens |
 |---|---|
 | A planning skill: `/setup-matt-pocock-skills`, `/grill-me`, `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/improve-codebase-architecture` | The agent finishes the skill, merges any glossary or decision documents, names the next command, and waits. |
-| `/implement`, or no skill | Worktree, build, local checks, `code-review`, pull request, green CI, squash merge, cleanup. |
-| `/implement-spec` | One worker for each ticket, one integration branch and one draft pull request. CI must be green after each ticket is merged. The whole branch is reviewed at the end, then merged with a merge commit. |
+| `/implement`, or no skill | Worktree, build, local checks, `code-review`, a [design review](#design) for interface work, pull request, green CI, squash merge, cleanup. |
+| `/implement-spec` | One worker for each ticket, one integration branch and one draft pull request. CI must be green after each ticket is merged. The interface and the whole branch are reviewed at the end, then merged with a merge commit. |
 
 With GitHub issues, Factory also adds:
 
 - **Labels** for area (`frontend`, `backend`, `database`, `ci`, `infra`, `docs`), priority (`P1` to `P4`), type and `spec`.
 - **Comments** on each ticket when work starts and when it is done. `/implement-spec` also comments on the spec after each ticket. They appear under your account and say that an AI agent wrote them.
-- **Screenshots** for frontend tickets, shown before and after in a table in the pull request and the ticket. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` before you build the first frontend ticket.
+- **Screenshots** for frontend tickets, shown before and after in a table in the pull request and the ticket. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` and `/impeccable shape` before you build the first frontend ticket.
 
 Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
 

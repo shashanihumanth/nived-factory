@@ -7,7 +7,7 @@ After a planning skill (setup, grilling, spec, tickets, triage, wayfinder), end 
 A `<compacted-summary>` in the conversation means that the rules of the skill you are running were shortened too. Before you continue, read that skill's `{{dir}}/../skills/<skill>/SKILL.md` again, then `{{dir}}/skills/<skill>.md`, where the word dir in double braces stands for `{{dir}}`.
 
 1. **Worktree.** Before the first edit, run `git fetch origin`, then call `enter_worktree` with a short descriptive `name` and `from: origin/<default branch>`. The name is also the branch. Without that tool, add `.agents/worktrees/` to `.git/info/exclude` and run `git worktree add -b <name> .agents/worktrees/<name> origin/<default branch>`. Uncommitted changes in the original checkout belong to the user: leave them there, and ask if the task needs them.
-2. **Build** and commit. When the change alters what the project does or how people install, configure or use it, update the README in the same pull request, as `{{dir}}/readme.md` describes. For a change to what users see, call the `impeccable` skill before the first UI edit and read `{{dir}}/screenshots.md`.
+2. **Build** and commit. When the change alters what the project does or how people install, configure or use it, update the README in the same pull request, as `{{dir}}/readme.md` describes. For a change to what users see, call the `impeccable` skill before the first UI edit and read `{{dir}}/design.md` and `{{dir}}/screenshots.md`.
 3. **Check.** Run the checks that CI runs, locally, until they pass.
 4. **Review** code changes with the `code-review` skill; docs-only changes skip it. The fixed point is `origin/<default branch>`. The spec is the ticket, or the user's request when there is none. You have both, so run it without asking.
    - Required: broken documented standards, security holes, and missing, wrong or unrequested behaviour. Fix all of them.
@@ -27,6 +27,14 @@ Special cases:
 - **No CI:** if the repository has no workflow for pull requests, add a basic one (the repository's typecheck, lint, test and build commands) to the same pull request. If it has one that skips the files you changed, or `docs/agents/issue-tracker.md` says that the user declined CI, passing local checks replace step 6.
 - **No remote:** replace steps 5 to 7 with a local squash merge after the local checks pass. **GitLab:** use the `glab` equivalents.
 - **No commits yet:** make the first commit on the default branch, then start at step 1.
+
+## Design
+
+The look of an interface (colours, typefaces, visual style, the layout of a new screen) is the user's choice, and they make it in `/impeccable shape`, from sketches.
+
+- Nowhere else, such as in a grilling question, a spec or a ticket, do you propose a look or recommend one. You may ask how it should feel, what it must work with, and which brand rules exist.
+- A look is settled only when the user picked it in `/impeccable shape` or described it in their own words. A yes to an agent's suggestion, such as "yes to all", settles no look. When you write a settled look down, quote the user's words or name the sketch.
+- Before you build or plan a new screen, read `{{dir}}/design.md`.
 
 ## Security
 

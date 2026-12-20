@@ -23,6 +23,7 @@ const factoryPlugins: PresetConfig['plugins'] = [
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },
+  { id: 'nived-factory-design-checks', name: 'nived-factory/design-checks' },
 ]
 
 /** Settings that the packaged skills need on Standard's own rows. */
