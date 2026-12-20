@@ -15,7 +15,7 @@ Factory additions to this skill, for a GitHub tracker. They replace the skill's 
 7. If a worker cannot finish its ticket, give it to one fresh worker with what went wrong. If that fails too, build the tickets that do not depend on it, then stop: leave the pull request a draft and tell the user. The steps below need every ticket merged, because the merge closes them all.
 
 **Finish**
-1. Review the integration branch with `code-review`. The fixed point is `origin/<default branch>`; the spec is the spec issue and its tickets. Apply the review rules of the Factory delivery steps: one worker fixes the findings, then one more review covers only the fix commits.
+1. Review the integration branch with `code-review`. The fixed point is `origin/<default branch>`; the spec is the spec issue and its tickets. Apply the review rules of the Factory delivery steps: one worker fixes the findings of a round, and the next review covers only its commits, for at most two rounds.
 2. Write the final pull request body with the `pr` skill, plus the `## Review` section. Its Evidence section has the screenshot tables of all `frontend` tickets, attached again from the notes folder.
 3. Mark the pull request ready and wait for green CI on its latest commit.
 4. Post the final comment on the spec before you merge, because the merge closes the spec: what now works, the tickets done, the review result, the CI result, and a link to the pull request. If the merge then fails, say so in another comment.

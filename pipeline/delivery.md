@@ -12,7 +12,7 @@ A `<compacted-summary>` in the conversation means that the rules of the skill yo
 4. **Review** code changes with the `code-review` skill; docs-only changes skip it. The fixed point is `origin/<default branch>`. The spec is the ticket, or the user's request when there is none. You have both, so run it without asking.
    - Required: broken documented standards, security holes, and missing, wrong or unrequested behaviour. Fix all of them.
    - Code smells: fix each one, or write down why it stays.
-   - Then repeat step 3 and review only the fix commits once more. If a required finding is still open after that, stop and tell the user.
+   - Then repeat step 3 and review only the fix commits. If that review has required findings, fix and review once more. If any are still open after this second round, stop and tell the user.
 5. **Pull request.** Push and open it, with a body from the `pr` skill plus a `## Review` section: what was found, fixed, and left with the reason. Add `Closes #<n>` for each ticket and copy the ticket's area, priority and type labels.
 6. **Wait for green CI:** `gh pr checks <pr> --watch --fail-fast`. Green means that at least one check ran and all of them passed on the latest commit.
    - "No checks reported": CI may not have started, so try again for two minutes. Then look for a conflict with `gh pr view <pr> --json mergeable`, because GitHub starts no checks while there is one. If there is none either, see "No CI" below.
