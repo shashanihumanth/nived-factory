@@ -72,7 +72,7 @@ Impeccable uses its own program for checks. When dsh starts, Factory downloads i
 
 Chrome cannot start inside dsh's sandbox, so without help an agent has to ask for your approval for every screenshot. Factory adds a `screenshot` tool that needs none. It can click, type and press keys first, and it saves the page at desktop and mobile size. Subagents can use it too.
 
-The tool opens pages on your own computer only (`localhost`), with Chrome's own protection on. It saves images only where the session may write files. It needs [Google Chrome](https://www.google.com/chrome/). Any other command that starts a browser still asks you.
+The tool opens pages on your own computer only (`localhost`), with Chrome's own protection on. It saves images only where the session may write files. It needs [Google Chrome](https://www.google.com/chrome/). Any other command that starts a browser still asks you. For mobile, desktop and terminal interfaces the agent uses the platform's own capture command, when there is one.
 
 ## Build tools
 
@@ -82,9 +82,9 @@ dsh's sandbox lets commands write only to the workspace. Most package managers k
 - **Set up, not tested:** Bun, Android, Dart and Flutter
 - **Anything else:** the agent is told to point the tool at the same folder
 
-Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. A personal `~/.gradle/gradle.properties` is not used, and browsers that you installed for Playwright are not found until the agent installs them again.
+Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. A personal `~/.gradle/gradle.properties` is not used, browsers that you installed for Playwright are not found until the agent installs them again, and Gradle runs without its background process, so that agents can build at the same time.
 
-All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages: install Rust, Go or Java yourself first. This does not apply on Windows.
+All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages. If a project needs one that is missing, the agent stops and tells you what to install. This does not apply on Windows.
 
 ## Delivery
 

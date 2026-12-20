@@ -4,6 +4,7 @@ Factory additions to this skill, for a GitHub tracker. They replace the skill's 
 1. Create the integration branch `spec-<n>-<short-slug>` and its worktree as in step 1 of the Factory delivery steps, push it, and call `exit_worktree` to return to the original checkout.
 2. Create the notes folder `$(git rev-parse --path-format=absolute --git-common-dir)/factory/spec-<n>`. It is the skill's directory for exploration notes, because the sandbox blocks writing outside the workspace.
 3. If an integration branch or comments on the spec show an earlier run, continue from them.
+4. Check that the languages and tools the spec needs are installed, as the Factory delivery steps describe under "Missing language or tool". Do this before you start any worker, because each of them would fail.
 
 **Each ticket**
 1. Before the first ticket, read every ticket's blockers from the tracker: `gh api repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '[.[].number]'`, or the "Blocked by" line of the ticket when it has none there. Never guess the order from what a ticket is about. A ticket is ready only when each of its blockers is merged into the integration branch or was closed before this run. Tickets of this run stay open on GitHub until the end, so an open blocker may already be done.

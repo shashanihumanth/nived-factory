@@ -12,6 +12,9 @@ export function toolsFolder(): string {
   return join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'nived-factory')
 }
 
+/** Adds to a variable that may already hold the user's own options. */
+const withOption = (name: string, option: string) => `${process.env[name] ?? ''} ${option}`.trim()
+
 /** Points each build tool at the folder. Tools that follow the XDG standard, such as pip, uv and Go's build cache, need only the first group. */
 export function toolVariables(folder: string): Record<string, string> {
   return {
@@ -29,11 +32,15 @@ export function toolVariables(folder: string): Record<string, string> {
     CARGO_HOME: join(folder, 'cargo'),
     // Go
     GOPATH: join(folder, 'go'),
+    // Go write-protects its downloads by default, and then nobody can delete the folder.
+    GOFLAGS: withOption('GOFLAGS', '-modcacherw'),
     // Java, Kotlin and Android
     GRADLE_USER_HOME: join(folder, 'gradle'),
+    // Agents that build at the same time would share Gradle's background process, which can only reach the first one's workspace.
+    GRADLE_OPTS: withOption('GRADLE_OPTS', '-Dorg.gradle.daemon=false'),
     MAVEN_USER_HOME: join(folder, 'maven'),
     // shortcut: Maven splits this at spaces, so a home folder with a space in its path breaks it; use a settings.xml then.
-    MAVEN_OPTS: `${process.env.MAVEN_OPTS ?? ''} -Dmaven.repo.local=${join(folder, 'maven', 'repository')}`.trim(),
+    MAVEN_OPTS: withOption('MAVEN_OPTS', `-Dmaven.repo.local=${join(folder, 'maven', 'repository')}`),
     ANDROID_USER_HOME: join(folder, 'android'),
     // .NET
     DOTNET_CLI_HOME: join(folder, 'dotnet'),
