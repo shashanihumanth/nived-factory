@@ -15,6 +15,7 @@ The project is at an early stage. It currently has three components:
 - dsh 0.3.x, from 0.3.0-rc.4
 - Node.js 24 or later
 - pnpm
+- For screenshots: Google Chrome
 - For Web search: a running SearXNG instance with `json` enabled under `search.formats` in its `settings.yml`
 
 ## Install
@@ -65,7 +66,13 @@ dsh lists the skills to the agent once and leaves the choice to it, so an agent 
 
 Factory also changes two settings for these skills, unless you have set them in Standard. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
 
-Impeccable uses its own program for checks and screenshots. Screenshots need Chrome, which cannot start inside dsh's sandbox, so dsh asks for your approval for each one. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+Impeccable uses its own program for checks. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Impeccable's automatic check of every edited file is not available in dsh. Factory turns off its update notice, because that command would add the skill to every dsh mode.
+
+## Screenshots
+
+Chrome cannot start inside dsh's sandbox, so without help an agent has to ask for your approval for every screenshot. Factory adds a `screenshot` tool that needs none. It can click, type and press keys first, and it saves the page at desktop and mobile size. Subagents can use it too.
+
+The tool opens pages on your own computer only (`localhost`), with Chrome's own protection on. It saves images only where the session may write files. It needs [Google Chrome](https://www.google.com/chrome/). Any other command that starts a browser still asks you.
 
 ## Delivery
 
@@ -82,8 +89,6 @@ With GitHub issues, Factory also adds:
 - **Labels** for area (`frontend`, `backend`, `database`, `ci`, `infra`, `docs`), priority (`P1` to `P4`), type and `spec`.
 - **Comments** on each ticket when work starts and when it is done. `/implement-spec` also comments on the spec after each ticket. They appear under your account and say that an AI agent wrote them.
 - **Screenshots** for frontend tickets, shown before and after in a table in the pull request and the ticket. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` before you build the first frontend ticket.
-
-Subagents cannot ask you for approval, so in `/implement-spec` the main agent takes the screenshots and asks you each time. In a session with Full access, the workers take them without asking.
 
 Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
 
@@ -134,7 +139,7 @@ Restart dsh after a build to load the new code.
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `docs/` | The plugin page's detail document |
 
-To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
+To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 
 Do not edit `skills/` by hand; put your own rules for a skill in `pipeline/skills/`. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff.
 

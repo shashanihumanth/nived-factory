@@ -1,4 +1,4 @@
-/** Declares the Factory preset: everything Standard mode has, plus this plugin's skills, prompts and hooks. */
+/** Declares the Factory preset: everything Standard mode has, plus this plugin's skills, prompts, tools and hooks. */
 import { fileURLToPath } from 'node:url'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/cordis-plugin-loader'
@@ -7,7 +7,7 @@ import AgentPreset, { type Config as PresetConfig } from '@deepseek-ai/dsh-agent
 export const name = 'nived-factory-preset'
 export const inject = ['agentPresets', 'loader']
 
-/** Plugin rows that only Factory sessions get. Scoped skills, prompts and hooks are added here. */
+/** Plugin rows that only Factory sessions get. Scoped skills, prompts, tools and hooks are added here. */
 const factoryPlugins: PresetConfig['plugins'] = [
   {
     id: 'nived-factory-skills',
@@ -21,6 +21,7 @@ const factoryPlugins: PresetConfig['plugins'] = [
   },
   { id: 'nived-factory-pipeline', name: 'nived-factory/pipeline' },
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
+  { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },
 ]
 
