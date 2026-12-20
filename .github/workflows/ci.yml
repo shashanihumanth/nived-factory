@@ -45,6 +45,7 @@ jobs:
           # Ubuntu lets only listed programs create a sandbox without root.
           sudo sysctl --ignore kernel.apparmor_restrict_unprivileged_userns=0
           pipx install uv
+      - run: node tests/experiment.ts
       - run: pnpm test:toolchains
         env:
           REQUIRE_ALL_TOOLCHAINS: '1'
