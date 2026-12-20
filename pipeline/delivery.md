@@ -14,7 +14,8 @@ After a planning skill (setup, grilling, spec, tickets, triage, wayfinder), end 
 5. **Pull request.** Push and open it, with a body from the `pr` skill plus a `## Review` section: what was found, fixed, and left with the reason. Add `Closes #<n>` for each ticket and copy the ticket's area, priority and type labels.
 6. **Wait for green CI:** `gh pr checks <pr> --watch --fail-fast`. Green means that at least one check ran and all of them passed on the latest commit.
    - "No checks reported" right after a push means that CI has not started: try again for two minutes.
-   - Red: fix the cause, push, and wait again. After three failed attempts, stop and tell the user.
+   - Red: read the reason with `gh run view <run>`, and the log with `XDG_CACHE_HOME=/tmp gh run view <run> --log-failed`, which works inside the sandbox. Fix the cause, push, and wait again. After three failed attempts, stop and tell the user.
+   - The job never started, for example because of billing or a missing runner: no code change can fix that. Stop, leave the pull request open, and tell the user what GitHub reported.
    - Conflict: merge the default branch into yours, repeat step 3, push, and wait again.
 7. **Merge** as soon as CI is green, without asking: `gh pr merge <pr> --squash --match-head-commit <commit that passed>`.
 8. **Clean up** what this run created: call `exit_worktree`, then remove the worktree, its local and remote branch, and temporary files. Fast-forward the default branch in the original checkout if it is checked out there and clean. Keep anything with uncommitted work, and tell the user.
