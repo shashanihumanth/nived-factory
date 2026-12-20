@@ -80,7 +80,7 @@ Left alone, agents give most projects the same look. In Factory you choose it, b
 
 Agents do not suggest colours or typefaces anywhere else, and answering "yes to all" during planning settles no look. If a spec needs a look and you have not chosen one, `/implement-spec` stops and tells you. For a project that already has an interface, run `/impeccable document` to record its look.
 
-While agents build, Impeccable checks each web interface file they edit, and all of them again before a turn ends. This is Impeccable's own dsh plugin. It runs outside dsh's sandbox, only advises, and works only in Factory sessions. To turn it off for a project, run `/impeccable hooks off`.
+While agents build, Impeccable checks each web interface file they edit, and all of them again before a turn ends. The checks run under the same file limits as the agent's commands, only advise, and work only in Factory sessions. To turn it off for a project, run `/impeccable hooks off`.
 
 A separate agent then reviews screenshots of the result: after the first interface ticket and at the end of `/implement-spec`, and before the pull request of `/implement`. If problems remain after two rounds of fixes, Factory stops and asks you. The review needs a model that can open images.
 
@@ -169,7 +169,7 @@ Restart dsh after a build to load the new code.
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 
-Do not edit `skills/` by hand; put your own rules for a skill in `pipeline/skills/`. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff. Impeccable's dsh plugin, `skills/impeccable/dsh-plugin`, comes from a pinned commit until a release has it.
+Do not edit `skills/` by hand; put your own rules for a skill in `pipeline/skills/`. To update the skills, change a release tag in `scripts/update-skills.sh`, run it, and review the diff.
 
 ## License
 

@@ -4,8 +4,6 @@ set -euo pipefail
 
 mattpocock_tag=v1.3.2
 impeccable_tag=skill-v4.13.19
-# The dsh design hook is merged but not released yet. Once a release has it, delete this and the block that uses it.
-impeccable_hook_commit=ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f
 
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
@@ -20,8 +18,6 @@ jq -r '.skills[]' "$work/mattpocock/.claude-plugin/plugin.json" | while read -r 
   cp -R "$work/mattpocock/$skill" "$work/skills/"
 done
 cp -R "$work/impeccable/.dsh/skills/impeccable" "$work/skills/"
-git -C "$work/impeccable" fetch -q --depth 1 origin "$impeccable_hook_commit"
-git -C "$work/impeccable" archive "$impeccable_hook_commit" skill/dsh-plugin | tar -x -C "$work/skills/impeccable" --strip-components=1
 cp "$work/mattpocock/LICENSE" "$work/licenses/mattpocock-skills.txt"
 cp "$work/impeccable/LICENSE" "$work/licenses/impeccable.txt"
 cp "$work/impeccable/NOTICE.md" "$work/licenses/impeccable-notice.md"
