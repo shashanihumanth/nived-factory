@@ -18,7 +18,7 @@ Factory additions to this skill, for a GitHub tracker. They replace the skill's 
 8. Once the look ticket is merged, review it as `{{dir}}/design-review.md` describes before you start another `frontend` ticket, because they all copy it. Other tickets may keep going.
 
 **Finish**
-1. If the spec has `frontend` tickets, review the finished interface as `{{dir}}/design-review.md` describes.
+1. If the spec has `frontend` tickets, review the finished interface as `{{dir}}/design-review.md` describes. Skip this if nothing that users see changed since the review of the look ticket.
 2. Review the integration branch with `code-review`. The fixed point is `origin/<default branch>`; the spec is the spec issue and its tickets. Apply the review rules of the Factory delivery steps: one worker fixes the findings of a round, and the next review covers only its commits, for at most two rounds.
 3. Write the final pull request body with the `pr` skill, plus the `## Review` section. Its Evidence section has the screenshot tables of all `frontend` tickets, attached again from the notes folder.
 4. Mark the pull request ready and wait for green CI on its latest commit.
