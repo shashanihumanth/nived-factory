@@ -74,6 +74,18 @@ Chrome cannot start inside dsh's sandbox, so without help an agent has to ask fo
 
 The tool opens pages on your own computer only (`localhost`), with Chrome's own protection on. It saves images only where the session may write files. It needs [Google Chrome](https://www.google.com/chrome/). Any other command that starts a browser still asks you.
 
+## Build tools
+
+dsh's sandbox lets commands write only to the workspace. Most package managers keep their downloads in your home folder, so `npm install`, `cargo build` or `go mod tidy` fail in it. Factory gives its commands one extra folder, `~/.cache/nived-factory` (or the same folder under `XDG_CACHE_HOME`), and points the tools there:
+
+- **Tested on every pull request, with a real build:** npm, pnpm, Yarn, pip, uv, Rust, Go, Maven, Gradle, .NET, Ruby (Bundler) and PHP (Composer)
+- **Set up, not tested:** Bun, Android, Dart and Flutter
+- **Anything else:** the agent is told to point the tool at the same folder
+
+Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. A personal `~/.gradle/gradle.properties` is not used, and browsers that you installed for Playwright are not found until the agent installs them again.
+
+All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages: install Rust, Go or Java yourself first. This does not apply on Windows.
+
 ## Delivery
 
 Factory agents take every change from a worktree to a merged pull request, whether or not you use a skill. They do not ask before merging, so CI and the review are what protects your default branch. Tell the agent if you want something else for a task.

@@ -34,10 +34,23 @@ const skillSettings: Record<string, object> = {
   'tool-subagent-fork': { maxDepth: 2 },
 }
 
-/** Copies Standard's rows, including those inside groups, with `skillSettings` applied. */
-function withSkillSettings(rows: PresetConfig['plugins']): PresetConfig['plugins'] {
+/** Gives the bash tool a shell of its own, so that dsh's other presets keep theirs. */
+function withFactoryShell(bashTool: PresetConfig['plugins'][number], shellConfig: unknown): PresetConfig['plugins'][number] {
+  return {
+    id: 'nived-factory-shell-group',
+    name: 'cordis:group',
+    group: true,
+    isolate: { shell: true },
+    config: [{ id: 'nived-factory-shell', name: 'nived-factory/shell', config: shellConfig }, bashTool],
+  }
+}
+
+/** Copies Standard's rows, including those inside groups, with `skillSettings` and Factory's shell applied. */
+function adapt(rows: PresetConfig['plugins'], shellConfig: unknown): PresetConfig['plugins'] {
   return rows.map((row) => {
-    if (Array.isArray(row.config)) return { ...row, config: withSkillSettings(row.config) }
+    if (Array.isArray(row.config)) return { ...row, config: adapt(row.config, shellConfig) }
+    // dsh has no bash on Windows.
+    if (row.id === 'tool-bash' && process.platform !== 'win32') return withFactoryShell(row, shellConfig)
     const settings = skillSettings[row.id ?? '']
     // A value set in Standard wins.
     return settings === undefined ? row : { ...row, config: { ...settings, ...row.config as object | undefined } }
@@ -46,14 +59,14 @@ function withSkillSettings(rows: PresetConfig['plugins']): PresetConfig['plugins
 
 export async function apply(ctx: Context): Promise<void> {
   // Read Standard from the running profile, so dsh updates and user changes to it reach Factory on restart.
-  const standard = [...ctx.loader.entries()].find(entry => entry.options.id === 'preset-standard')
-  const plugins = (standard?.options.config as Partial<PresetConfig> | undefined)?.plugins
+  const configOf = (id: string) => [...ctx.loader.entries()].find(entry => entry.options.id === id)?.options.config
+  const plugins = (configOf('preset-standard') as Partial<PresetConfig> | undefined)?.plugins
   if (plugins === undefined) throw new Error('The Factory preset needs the Standard preset, which this profile does not have.')
   await ctx.plugin(AgentPreset, {
     id: 'factory',
     name: 'Factory',
     description: 'Automate the entire software development process with a human in the loop.',
     // The loader edits the rows it mounts, so Factory must not share Standard's.
-    plugins: [...withSkillSettings(structuredClone(plugins)), ...factoryPlugins],
+    plugins: [...adapt(structuredClone(plugins), structuredClone(configOf('bash-sandbox') ?? {})), ...factoryPlugins],
   })
 }
