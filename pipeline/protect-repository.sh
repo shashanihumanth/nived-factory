@@ -4,14 +4,19 @@
 # the ruleset it created. With --allow-workflow-pull-requests as the first argument, workflows may open pull requests.
 set -uo pipefail
 
-workflow_pull_requests=false
+workflow_pull_requests=
 if [ "${1:-}" = --allow-workflow-pull-requests ]; then workflow_pull_requests=true; shift; fi
+for name; do
+  case $name in --*) echo "FAILED: $name is not a check name. Options go first." >&2; exit 2 ;; esac
+done
 
 ruleset='Protect default branch'
 url=$(git remote get-url origin) && slug=$(gh repo view "$url" --json nameWithOwner --jq .nameWithOwner) || exit 1
 visibility=$(gh repo view "$slug" --json visibility --jq .visibility) || exit 1
 repo="repos/$slug"
 failed=0
+# Without the option an earlier yes stays, or running this again would stop the project's releases.
+[ -n "$workflow_pull_requests" ] || workflow_pull_requests=$(gh api "$repo/actions/permissions/workflow" --jq .can_approve_pull_request_reviews) || exit 1
 
 # Runs one change and reports it; a failure does not stop the others.
 turn_on() {
