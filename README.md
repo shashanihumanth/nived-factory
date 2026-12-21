@@ -116,7 +116,7 @@ With GitHub issues, Factory also adds:
 
 - **Labels** for area (`frontend`, `backend`, `database`, `ci`, `infra`, `docs`), priority (`P1` to `P4`), type and `spec`.
 - **Comments** on each ticket when work starts and when it is done. `/implement-spec` also comments on the spec after each ticket. They appear under your account and say that an AI agent wrote them.
-- **Screenshots** for frontend tickets, shown before and after in a table in the pull request and the ticket. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` and `/impeccable shape` before you build the first frontend ticket.
+- **Screenshots** for frontend tickets, shown before and after in a table in the ticket, and in the pull request of `/implement`. The final pull request of `/implement-spec` shows at most 6 images of the finished interface and links to the tickets for the rest. They need a version of `gh` that has `gh pr create --attach`. Run `/impeccable init` and `/impeccable shape` before you build the first frontend ticket.
 
 Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
 

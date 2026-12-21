@@ -15,7 +15,7 @@ Frontend work shows its result as images in the pull request's Evidence section 
 | Login, mobile | ![Login before, mobile](./login/before/mobile.png) | ![Login after, mobile](./login/after/mobile.png) |
 ```
 
-6. Post it with one `--attach` for each image: `gh pr create --body-file <file> --attach <image> --attach <image>`. `gh issue comment`, `gh pr comment` and `gh pr edit` take the same flags. `gh` uploads the images and replaces the paths with their addresses. It takes at most 50 images at a time: save the published body over the file, then add the rest with `gh pr edit --body-file <file>`, or the uploaded ones break again. For a ticket's report, `ticket-comments.md` has a script that does this step and the next.
+6. Post it with one `--attach` for each image: `gh pr create --body-file <file> --attach <image> --attach <image>`. `gh issue comment`, `gh pr comment` and `gh pr edit` take the same flags. `gh` uploads the images and replaces the paths with their addresses. For a ticket's report, `ticket-comments.md` has a script that does this step and the next.
 7. Read the published body back. Done when every image is a `https://github.com/user-attachments/` address inside the table.
 
 ## Interfaces that are not web pages
