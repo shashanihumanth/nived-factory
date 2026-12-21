@@ -20,16 +20,17 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 | `raised` | `#ffffff` | `#333333` | Message box, menus, floating buttons |
 | `bubble` | `#f3f3f3` | `#333333` | Your messages |
 | `inline-code` | `#f2f2f2` | `#303030` | Code inside a sentence, tags, citations |
-| `hover` | `#ededed` | `#3d3d3d` | Solid hover fill |
+| `hover` | `#ededed` | `#434343` | Solid hover fill |
 | `hover-tint` | `rgb(0 0 0 / 5%)` | `rgb(255 255 255 / 8%)` | Hover over any surface, and the open session in the sidebar |
 | `selected` | `#d6d6d6` | `#454545` | Solid selected fill |
 | `selected-tint` | `rgb(0 0 0 / 14%)` | `rgb(255 255 255 / 15%)` | Selected or pressed row on any surface |
-| `tooltip` | `#1f1f1f` | `#454545` | Tooltips, toasts, hover cards |
+| `tooltip` | `#1f1f1f` | `#454545` | Tooltips, toasts |
+| `hover-card` | `#1f1f1f` | `#2a2a2a` | Hover cards |
 | `border` | `#e5e5e5` | `#363636` | Dividers and outlines |
 | `border-strong` | `#dbdbdb` | `#434343` | Outlines that must stand out |
 | `text` | `#191919` | `#efefef` | Headings and body text |
 | `text-secondary` | `#3d3d3d` | `#c8c8c8` | Supporting text |
-| `muted` | `#666666` | `#9e9e9e` | Labels and metadata |
+| `muted` | `#666666` | `#b0b0b0` | Labels and metadata |
 | `caption` | `#767676` | `#909090` | Placeholders and fine print |
 | `disabled` | `#c4c4c4` | `#5c5c5c` | Disabled text |
 | `button` | `#1f1f1f` | `#eeeeee` | Main buttons |
@@ -39,7 +40,8 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 | `accent-hover` | `#b05336` | `#b05336` | Send button, hovered |
 | `accent-soft` | `#f8e9e4` | `#48302a` | Tinted badges and highlights |
 | `accent-text` | `#9c4f36` | `#d98a6f` | Links, active tabs, focus rings |
-| `success` | `#327c35` | `#5db872` | Success |
+| `accent-on-dark` | `#e5a48d` | `#e5a48d` | Links in toasts, which are dark in both modes |
+| `success` | `#2d7531` | `#5db872` | Success |
 | `warning` | `#885909` | `#e39b11` | Warnings |
 | `error` | `#a32a2c` | `#e88080` | Errors |
 
@@ -48,7 +50,7 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 ## What stays as dsh has it
 
 - Fonts, text sizes, spacing, corners, shadows and icons.
-- Colors that carry their own meaning: code diffs, syntax highlighting, charts and file icons.
+- Colors that carry their own meaning: diff backgrounds, syntax highlighting, charts and file icons. Diff text in a chat uses `success` and `error`.
 
 ## Rules for new interface work
 
