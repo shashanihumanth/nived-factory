@@ -20,6 +20,7 @@ test('adds the tools folder to the policy dsh chose and keeps everything else', 
   assert.deepEqual(spec.sandboxPolicy, { mode: 'workspace-write', workspaceRoot: '/work', additionalWritableRoots: ['/work/.git', folder] })
   assert.equal(spec.env?.CARGO_HOME, '/mine')
   assert.equal(spec.env?.GOPATH, join(folder, 'go'))
+  assert.equal(spec.env?.DOCKER_CONFIG, join(folder, 'docker'))
   assert.ok(sections[0]?.text.includes(folder))
 
   assert.equal(shell.resolve({ command: 'true', sandboxPolicy: { mode: 'read-only', workspaceRoot: '/work' } }).sandboxPolicy?.mode, 'read-only')

@@ -37,3 +37,5 @@ Comments appear under the user's account, so each one starts with the line `> *W
 ```
 
 Leave a criterion unticked when it was not verified, and say why.
+
+Post it from inside the repository with `bash "<folder of this file>/post-report.sh" <n> <report file>`. It uploads the images that the report shows, reads the published report back, and fails when an image is missing. Never edit a posted report: that puts the local image paths back. To correct one, change the file and post it again.

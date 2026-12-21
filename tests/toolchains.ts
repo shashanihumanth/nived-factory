@@ -43,6 +43,12 @@ const projects: Record<string, Project> = {
     },
     command: 'go mod tidy && go run .',
   },
+  Docker: {
+    program: 'docker',
+    files: { Dockerfile: 'FROM scratch\nCOPY Dockerfile /copied\n' },
+    // Writes the result to a folder, so that no image stays behind.
+    command: 'docker build --output out . && test -f out/copied',
+  },
   Maven: {
     program: 'mvn',
     files: {
