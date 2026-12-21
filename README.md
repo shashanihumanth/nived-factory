@@ -174,7 +174,7 @@ Restart dsh after a build to load the new code.
 | `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
-| `brand/` | The logo and name shown in the sidebar and browser tab |
+| `brand/` | The logo and name shown in the sidebar and browser tab, and the font of the greeting |
 | `docs/` | The plugin page's detail document, and the smooth logo for this page |
 | `PRODUCT.md` | What the plugin is, who it is for, and what future work must keep |
 | `DESIGN.md` | The theme's colors and the rules for interface work |
