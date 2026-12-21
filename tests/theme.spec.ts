@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
+import { brandPage, css as brandCss } from '../src/brand.ts'
 import * as theme from '../src/theme.ts'
 
 const { colors, tokens } = theme
@@ -51,14 +52,49 @@ test('no token takes two colors', () => {
 
 test('adds its styles to the page only while it is on', async () => {
   const ctx = new Context()
+  const taps: unknown[] = []
+  ctx.provide('webServer', { tapIndex: (transform: unknown) => {
+    taps.push(transform)
+    return () => { taps.splice(taps.indexOf(transform), 1) }
+  } } as never)
   const rows = () => {
     const table: IndexInjection[] = []
     ctx.emit('webserver/index-inject', table, undefined as never)
     return table
   }
   const plugin = await ctx.plugin(theme)
-  assert.deepEqual(rows(), [{ kind: 'style', text: theme.css }])
+  assert.deepEqual(rows(), [{ kind: 'style', text: theme.css + brandCss }])
+  assert.deepEqual(taps, [brandPage])
   assert.match(theme.css, /^html body\{[^{}]*--dsw-alias-bg-base:#ffffff;[^{}]*\}html body\[data-ds-dark-theme\]\{[^{}]*--dsw-alias-bg-base:#1f1f1f;[^{}]*\}$/)
   await plugin.dispose()
   assert.deepEqual(rows(), [])
+  assert.deepEqual(taps, [])
+})
+
+test('the logo uses the accent color', () => {
+  const logo = readFileSync(new URL('../brand/logo.svg', import.meta.url), 'utf8')
+  assert.ok(logo.includes(`fill="${colors.accent[0]}"`))
+})
+
+test('the page gets our title and a single still icon', () => {
+  const page = brandPage(`<head>
+    <link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" media="(prefers-color-scheme: light)" />
+    <title>DeepSeek Harness</title></head>`)
+  assert.equal(page.match(/<title>(.*?)<\/title>/)?.[1], 'Nived Factory')
+  const icons = [...page.matchAll(/<link rel="icon"[^>]*href="data:image\/svg\+xml,([^"]*)"/g)].map(match => decodeURIComponent(match[1]!))
+  assert.equal(page.match(/rel="icon"/g)?.length, 1)
+  assert.match(icons[0]!, /^<svg[^]*<\/svg>\s*$/)
+  assert.doesNotMatch(icons[0]!, /animation/)
+})
+
+test('renames dsh in the tab title and leaves session names alone', () => {
+  const script = brandPage('<title></title>').match(/<script>(.*)<\/script>/)![1]!
+  class Document { stored = ''; get title() { return this.stored } set title(text) { this.stored = text } }
+  const document = new Document()
+  new Function('Document', 'document', script)(Document, document)
+  const shown = (title: string) => { document.title = title; return document.title }
+  assert.equal(shown('DeepSeek Harness'), 'Nived Factory')
+  assert.equal(shown('Compare DeepSeek Harness — DeepSeek Harness'), 'Compare DeepSeek Harness — Nived Factory')
+  assert.equal(shown('Fix login — DeepSeek Harness'), 'Fix login — Nived Factory')
 })
