@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.svg" width="120" alt="Nived Factory logo">
+</p>
+
 # Nived Factory
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
@@ -171,7 +175,7 @@ Restart dsh after a build to load the new code.
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `brand/` | The logo and name shown in the sidebar and browser tab |
-| `docs/` | The plugin page's detail document |
+| `docs/` | The plugin page's detail document, and the smooth logo for this page |
 | `DESIGN.md` | The theme's colors and the rules for interface work |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.

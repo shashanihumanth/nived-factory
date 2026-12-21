@@ -72,8 +72,9 @@ test('adds its styles to the page only while it is on', async () => {
 })
 
 test('the logo uses the accent color', () => {
-  const logo = readFileSync(new URL('../brand/logo.svg', import.meta.url), 'utf8')
-  assert.ok(logo.includes(`fill="${colors.accent[0]}"`))
+  for (const file of ['../brand/logo.svg', '../docs/logo.svg']) {
+    assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').includes(`fill="${colors.accent[0]}"`), file)
+  }
 })
 
 test('the logo moves in a few steps, because a smooth animation uses a third of a processor core all day', () => {
