@@ -13,7 +13,7 @@ The project is at an early stage. It currently has four components:
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
-| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, and a character ripple on the new session page |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, and a greeting by name and a character ripple on the new session page |
 
 ## Requirements
 
@@ -151,7 +151,7 @@ dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, a
 
 ## Factory theme
 
-This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab, shows **New Session** as a normal sidebar row, and moves the buttons under a message closer together. A click on a blank part of the new session page sends out a ring of characters, like a drop falling in water, instead of dsh's whale. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
+This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. dsh's fonts do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab, shows **New Session** as a normal sidebar row, and moves the buttons under a message closer together. The new session page asks "What's up next?" with your first name, in place of dsh's logo, headline and preview badge. The name comes from your DeepSeek account, or from your computer when you are not signed in. After you sign in or out, reload the page to see the other name. A click on a blank part of that page sends out a ring of characters, like a drop falling in water, instead of dsh's whale. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
 
 ## Choosing another provider
 
@@ -185,4 +185,4 @@ Do not edit `skills/` by hand; put your own rules for a skill in `pipeline/skill
 
 ## License
 
-[MIT](LICENSE). The packaged skills keep their own licences: MIT for Matt Pocock's skills and Apache 2.0 for Impeccable, both in [`licenses/`](licenses).
+[MIT](LICENSE). The packaged skills keep their own licences: MIT for Matt Pocock's skills and Apache 2.0 for Impeccable, both in [`licenses/`](licenses). The greeting's font, Newsreader, is under the [SIL Open Font License](brand/newsreader-license.txt).

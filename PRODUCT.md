@@ -27,11 +27,11 @@ One plugin covers the whole path: planning, building, review and a merged pull r
 ## Capabilities and Constraints
 
 - Four components: the Factory preset (28 skills, delivery rules, screenshots, build tools and design checks), Web search through the user's own SearXNG, Web fetch, and the Factory theme.
-- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the character ripple on the new session page, and the texts, icons and preview image in **Plugins**. The plugin has no screens of its own.
+- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the greeting and the character ripple on the new session page, and the texts, icons and preview image in **Plugins**. The plugin has no screens of its own.
 - Never edit dsh's own files. Change it only through what plugins may do.
 - dsh's own presets stay unchanged. Skills appear only in Factory sessions.
 - Every component must keep working when the others are switched off.
-- The theme changes colors, brand, those two controls and the click animation only. Fonts, other layout, syntax highlighting, charts and file icons stay as dsh has them.
+- The theme changes colors, brand, those two controls, and the headline and click animation of the new session page only. Other fonts, other layout, syntax highlighting, charts and file icons stay as dsh has them.
 - Delivery rules are instructions that agents follow, not locks. Only GitHub's own protection is a lock.
 - Texts are in English only.
 

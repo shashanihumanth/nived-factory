@@ -1,8 +1,9 @@
-/** Recolors dsh's own light and dark modes, shows our brand, restyles two controls and replaces the click animation. All are described in `DESIGN.md`. */
+/** Recolors dsh's own light and dark modes, shows our brand, restyles two controls, greets the user and replaces the click animation. All are described in `DESIGN.md`. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { brandPage, css as brandCss } from './brand.ts'
 import { css as controlsCss } from './controls.ts'
+import { css as greetingCss, followName } from './greeting.ts'
 import { css as rippleCss, script as rippleScript } from './ripple.ts'
 
 export const name = 'nived-factory-theme'
@@ -122,9 +123,10 @@ export const css = `html body{${declarations(0)}}html body[data-ds-dark-theme]{$
     .map((dark, mode) => `html body${dark} ${place}{${names.map(token => `--dsw-${token}:${colors[color][mode]}`).join(';')}}`)).join('')
 
 export function apply(ctx: Context): void {
+  const userName = followName(ctx)
   // In the page itself, so the colors are there from the first paint. Open pages change when they reload.
   ctx.on('webserver/index-inject', (table) => {
-    table.push({ kind: 'style', text: css + brandCss + controlsCss + rippleCss }, { kind: 'script', placement: 'head', text: rippleScript })
+    table.push({ kind: 'style', text: css + brandCss + controlsCss + rippleCss + greetingCss(userName()) }, { kind: 'script', placement: 'head', text: rippleScript })
   })
   ctx.effect(() => ctx.webServer.tapIndex(brandPage))
 }

@@ -5,6 +5,7 @@ import { Context } from '@deepseek-ai/cordis'
 import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
 import { brandPage, css as brandCss, titleScript } from '../src/brand.ts'
 import { css as controlsCss } from '../src/controls.ts'
+import { computerName, css as greetingCss } from '../src/greeting.ts'
 import { css as rippleCss, script as rippleScript } from '../src/ripple.ts'
 import * as theme from '../src/theme.ts'
 
@@ -89,7 +90,7 @@ test('adds its styles to the page only while it is on', async () => {
   }
   const plugin = await ctx.plugin(theme)
   assert.deepEqual(rows(), [
-    { kind: 'style', text: theme.css + brandCss + controlsCss + rippleCss },
+    { kind: 'style', text: theme.css + brandCss + controlsCss + rippleCss + greetingCss(computerName()) },
     { kind: 'script', placement: 'head', text: rippleScript },
   ])
   assert.deepEqual(taps, [brandPage])
