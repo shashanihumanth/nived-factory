@@ -176,6 +176,7 @@ Restart dsh after a build to load the new code.
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `brand/` | The logo and name shown in the sidebar and browser tab |
 | `docs/` | The plugin page's detail document, and the smooth logo for this page |
+| `PRODUCT.md` | What the plugin is, who it is for, and what future work must keep |
 | `DESIGN.md` | The theme's colors and the rules for interface work |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
