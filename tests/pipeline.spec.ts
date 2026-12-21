@@ -150,6 +150,9 @@ function postReport(report: string, published: string) {
     writeFileSync(join(folder, 'published.md'), published)
     return runScript('post-report.sh', ['7', join(folder, 'report.md')], `
 case "$2" in
+  view) [ "$1" != repo ] || { echo https://github.com/example/repo; exit; } ;;
+esac
+case "$2" in
   comment) pwd >> "$log"; echo "$*" >> "$log" ;;
   view) cat '${folder}/published.md' ;;
 esac
@@ -164,9 +167,9 @@ test('attaches each local image of a report once', () => {
   const { status, stderr, calls } = postReport('## What changed\n| ![a](./v/a b.png) | ![b](./v/b.png) |\n![a](./v/a b.png) ![c](https://example.com/c.png)\n', uploaded)
   assert.equal(status, 0, stderr)
   assert.match(calls[0] ?? '', /report-/)
-  assert.equal(calls[1], 'issue comment 7 --body-file report.md --attach ./v/a b.png --attach ./v/b.png')
+  assert.equal(calls[1], 'issue comment 7 --repo https://github.com/example/repo --body-file report.md --attach ./v/a b.png --attach ./v/b.png')
 
-  assert.equal(postReport('## What changed\nNo images.\n', '## What changed').calls[1], 'issue comment 7 --body-file report.md')
+  assert.equal(postReport('## What changed\nNo images.\n', '## What changed').calls[1], 'issue comment 7 --repo https://github.com/example/repo --body-file report.md')
 })
 
 test('fails when the published report is missing or shows local files', () => {
