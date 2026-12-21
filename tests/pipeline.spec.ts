@@ -109,9 +109,10 @@ esac
 })
 
 /** A `gh` for a repository with the given visibility and ruleset id, where the call matching `broken` fails. */
-const fakeRepository = (visibility: string, rulesetId: string, broken = 'nothing') => `
+const fakeRepository = (visibility: string, rulesetId: string, broken = 'nothing', allowed = false) => `
 case "$*" in
   *nameWithOwner*) echo example/repo ;;
+  *workflow\\ --jq*) echo ${allowed} ;;
   *visibility*) echo ${visibility} ;;
   *rulesets\\ --jq*) echo ${rulesetId} ;;
   *${broken}*) echo "not allowed" >&2; exit 1 ;;
@@ -136,8 +137,13 @@ test('protects a public repository and updates its own ruleset', () => {
   assert.ok(!unnamed.calls.some(call => call.includes('rulesets')), 'a run without names must not weaken the ruleset')
 })
 
-test('lets workflows open pull requests only when asked', () => {
+test('lets workflows open pull requests only when asked, and keeps an earlier yes', () => {
   const permission = (...args: string[]) => runScript('protect-repository.sh', args, fakeRepository('PRIVATE', '')).calls.at(-1) ?? ''
+  assert.match(runScript('protect-repository.sh', ['test'], fakeRepository('PRIVATE', '', 'nothing', true)).calls.at(-1) ?? '', /can_approve_pull_request_reviews=true/)
+  // As a check name it would be required forever and never report.
+  const misplaced = runScript('protect-repository.sh', ['test', '--allow-workflow-pull-requests'], fakeRepository('PUBLIC', ''))
+  assert.equal(misplaced.status, 2)
+  assert.deepEqual(misplaced.calls, [''])
   assert.match(permission('test'), /can_approve_pull_request_reviews=false/)
   assert.match(permission('--allow-workflow-pull-requests', 'test'), /can_approve_pull_request_reviews=true/)
 })
@@ -164,8 +170,9 @@ esac
 
 test('attaches each local image of a report once', () => {
   const uploaded = '## What changed\n![a](https://github.com/user-attachments/assets/1)'
-  const { status, stderr, calls } = postReport('## What changed\n| ![a](./v/a b.png) | ![b](./v/b.png) |\n![a](./v/a b.png) ![c](https://example.com/c.png)\n', uploaded)
+  const { status, stderr, stdout, calls } = postReport('## What changed\n| ![a](./v/a b.png) | ![b](./v/b.png) |\n![a](./v/a b.png) ![c](https://example.com/c.png)\n', uploaded)
   assert.equal(status, 0, stderr)
+  assert.match(stdout, /with 1 uploaded images/)
   assert.match(calls[0] ?? '', /report-/)
   assert.equal(calls[1], 'issue comment 7 --repo https://github.com/example/repo --body-file report.md --attach ./v/a b.png --attach ./v/b.png')
 
@@ -177,6 +184,8 @@ test('fails when the published report is missing or shows local files', () => {
   assert.equal(broken.status, 1)
   assert.match(broken.stderr, /never uploaded:\n\.\/v\/a\.png/)
   assert.match(postReport('## What changed\n', '').stderr, /has no report/)
+  assert.match(postReport('## What changed\n', '## What changed\n<img width="9" src="./v/a.png">').stderr, /never uploaded:\n\.\/v\/a\.png/)
+  assert.deepEqual(postReport('## What changed\n<img src="./v/a.png">\n', '').calls, [''])
   // A file without the template would be posted and then not found.
   assert.deepEqual(postReport('Done.\n', '').calls, [''])
 })
