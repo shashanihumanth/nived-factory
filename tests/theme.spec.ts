@@ -5,6 +5,7 @@ import { Context } from '@deepseek-ai/cordis'
 import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
 import { brandPage, css as brandCss, titleScript } from '../src/brand.ts'
 import { css as controlsCss } from '../src/controls.ts'
+import { css as rippleCss, script as rippleScript } from '../src/ripple.ts'
 import * as theme from '../src/theme.ts'
 
 const { colors, tokens } = theme
@@ -87,7 +88,10 @@ test('adds its styles to the page only while it is on', async () => {
     return table
   }
   const plugin = await ctx.plugin(theme)
-  assert.deepEqual(rows(), [{ kind: 'style', text: theme.css + brandCss + controlsCss }])
+  assert.deepEqual(rows(), [
+    { kind: 'style', text: theme.css + brandCss + controlsCss + rippleCss },
+    { kind: 'script', placement: 'head', text: rippleScript },
+  ])
   assert.deepEqual(taps, [brandPage])
   assert.match(theme.css, /^html body\{[^{}]*--dsw-alias-bg-base:#ffffff;[^{}]*\}html body\[data-ds-dark-theme\]\{[^{}]*--dsw-alias-bg-base:#1f1f1f;[^{}]*\}/)
   assert.ok(theme.css.includes(`html body [data-menu-material]{--dsw-elevation-stroke-color:${colors['border-menu'][0]}}`))
