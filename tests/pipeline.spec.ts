@@ -136,6 +136,48 @@ test('protects a public repository and updates its own ruleset', () => {
   assert.ok(!unnamed.calls.some(call => call.includes('rulesets')), 'a run without names must not weaken the ruleset')
 })
 
+test('lets workflows open pull requests only when asked', () => {
+  const permission = (...args: string[]) => runScript('protect-repository.sh', args, fakeRepository('PRIVATE', '')).calls.at(-1) ?? ''
+  assert.match(permission('test'), /can_approve_pull_request_reviews=false/)
+  assert.match(permission('--allow-workflow-pull-requests', 'test'), /can_approve_pull_request_reviews=true/)
+})
+
+/** Posts a report through a `gh` that publishes the given text. */
+function postReport(report: string, published: string) {
+  const folder = mkdtempSync(join(tmpdir(), 'report-'))
+  try {
+    writeFileSync(join(folder, 'report.md'), report)
+    writeFileSync(join(folder, 'published.md'), published)
+    return runScript('post-report.sh', ['7', join(folder, 'report.md')], `
+case "$2" in
+  comment) pwd >> "$log"; echo "$*" >> "$log" ;;
+  view) cat '${folder}/published.md' ;;
+esac
+`)
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
+}
+
+test('attaches each local image of a report once', () => {
+  const uploaded = '## What changed\n![a](https://github.com/user-attachments/assets/1)'
+  const { status, stderr, calls } = postReport('## What changed\n| ![a](./v/a b.png) | ![b](./v/b.png) |\n![a](./v/a b.png) ![c](https://example.com/c.png)\n', uploaded)
+  assert.equal(status, 0, stderr)
+  assert.match(calls[0] ?? '', /report-/)
+  assert.equal(calls[1], 'issue comment 7 --body-file report.md --attach ./v/a b.png --attach ./v/b.png')
+
+  assert.equal(postReport('## What changed\nNo images.\n', '## What changed').calls[1], 'issue comment 7 --body-file report.md')
+})
+
+test('fails when the published report is missing or shows local files', () => {
+  const broken = postReport('## What changed\n', '## What changed\n![a](./v/a.png)')
+  assert.equal(broken.status, 1)
+  assert.match(broken.stderr, /never uploaded:\n\.\/v\/a\.png/)
+  assert.match(postReport('## What changed\n', '').stderr, /has no report/)
+  // A file without the template would be posted and then not found.
+  assert.deepEqual(postReport('Done.\n', '').calls, [''])
+})
+
 test('keeps going after a failed protection but reports it, and skips what private repositories lack', () => {
   const failing = runScript('protect-repository.sh', ['test'], fakeRepository('PUBLIC', '', 'default-setup'))
   assert.equal(failing.status, 1)

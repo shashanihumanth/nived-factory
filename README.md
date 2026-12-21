@@ -94,11 +94,11 @@ The tool opens pages on your own computer only (`localhost`), with Chrome's own 
 
 dsh's sandbox lets commands write only to the workspace. Most package managers keep their downloads in your home folder, so `npm install`, `cargo build` or `go mod tidy` fail in it. Factory gives its commands one extra folder, `~/.cache/nived-factory` (or the same folder under `XDG_CACHE_HOME`), and points the tools there:
 
-- **Tested on every pull request, with a real build:** npm, pnpm, Yarn, pip, uv, Rust, Go, Maven, Gradle, .NET, Ruby (Bundler) and PHP (Composer)
+- **Tested on every pull request, with a real build:** npm, pnpm, Yarn, pip, uv, Rust, Go, Maven, Gradle, .NET, Ruby (Bundler), PHP (Composer) and Docker
 - **Set up, not tested:** Bun, Android, Dart and Flutter
 - **Anything else:** the agent is told to point the tool at the same folder
 
-Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. A personal `~/.gradle/gradle.properties` is not used, browsers that you installed for Playwright are not found until the agent installs them again, and Gradle runs without its background process, so that agents can build at the same time.
+Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. Agents do not see your Docker logins, so they can pull only public images. If you reach Docker through a context instead of the default address, set `DOCKER_HOST` before you start dsh. A personal `~/.gradle/gradle.properties` is not used, browsers that you installed for Playwright are not found until the agent installs them again, and Gradle runs without its background process, so that agents can build at the same time.
 
 All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages. If a project needs one that is missing, the agent stops and tells you what to install. This does not apply on Windows.
 

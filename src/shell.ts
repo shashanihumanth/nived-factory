@@ -52,6 +52,8 @@ export function toolVariables(folder: string): Record<string, string> {
     COMPOSER_CACHE_DIR: join(folder, 'composer'),
     // Dart and Flutter
     PUB_CACHE: join(folder, 'pub'),
+    // Docker, whose own folder also holds the user's logins.
+    DOCKER_CONFIG: join(folder, 'docker'),
   }
 }
 

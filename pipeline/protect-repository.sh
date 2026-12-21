@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Turns on GitHub's free protections for the repository in the current directory. The arguments are the CI checks
 # that must pass before a merge; without any, the branch protection stays as it is. Safe to run again: it updates
-# the ruleset it created.
+# the ruleset it created. With --allow-workflow-pull-requests as the first argument, workflows may open pull requests.
 set -uo pipefail
+
+workflow_pull_requests=false
+if [ "${1:-}" = --allow-workflow-pull-requests ]; then workflow_pull_requests=true; shift; fi
 
 ruleset='Protect default branch'
 url=$(git remote get-url origin) && slug=$(gh repo view "$url" --json nameWithOwner --jq .nameWithOwner) || exit 1
@@ -25,7 +28,7 @@ turn_on() {
 turn_on 'dependency alerts' -X PUT "$repo/vulnerability-alerts"
 turn_on 'dependency fix pull requests' -X PUT "$repo/automated-security-fixes"
 turn_on 'read-only workflow token by default' -X PUT "$repo/actions/permissions/workflow" \
-  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews="$workflow_pull_requests"
 
 if [ "$visibility" != PUBLIC ]; then
   echo 'skipped: the other protections need a public repository or a paid plan'
