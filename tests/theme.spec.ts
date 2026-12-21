@@ -76,6 +76,12 @@ test('the logo uses the accent color', () => {
   assert.ok(logo.includes(`fill="${colors.accent[0]}"`))
 })
 
+test('the logo moves in a few steps, because a smooth animation uses a third of a processor core all day', () => {
+  const logo = readFileSync(new URL('../brand/logo.svg', import.meta.url), 'utf8')
+  assert.match(logo, /animation-timing-function:step-end/)
+  assert.ok(logo.match(/%\{transform/g)!.length <= 40)
+})
+
 test('the page gets our title and a single still icon', () => {
   const page = brandPage(`<head>
     <link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />

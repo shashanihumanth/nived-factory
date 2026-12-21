@@ -49,7 +49,7 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 ## Brand
 
-- **Logo:** `brand/logo.svg`, in `accent` with moving eyes. They stay still for people who ask their system for less motion. The browser tab shows a still version.
+- **Logo:** `brand/logo.svg`, in `accent` with moving eyes. They stay still for people who ask their system for less motion. The browser tab shows a still version. The eyes move in about five small steps a second, which looks smooth at this size and costs little; a larger logo needs more steps.
 - **Name:** `brand/name.svg`, already turned into shapes, so no font is needed. "Nived" is Nunito 800 at 20px in `text`; "factory" is JetBrains Mono 400 at 16px in `muted`.
 - **Size:** the logo is 24px, the name 122 by 24px, and dsh's 5px gap stays between them. The letters stand 14px high on the same line as dsh's own.
 - **Where:** the open and collapsed sidebar, the browser tab icon and its title. The new session page keeps dsh's logo.
