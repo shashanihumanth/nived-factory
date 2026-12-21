@@ -1,0 +1,8 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#nived-factory-theme-card)" fill-opacity="0.85" />
+  <circle cx="18" cy="18" r="6.5" stroke="#FFFFFF" stroke-width="1.6" />
+  <path d="M18 11.5A6.5 6.5 0 0 1 18 24.5Z" fill="#FFFFFF" />
+  <defs>
+    <linearGradient id="nived-factory-theme-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#E58B6E" /><stop offset="1" stop-color="#B05336" /></linearGradient>
+  </defs>
+</svg>
