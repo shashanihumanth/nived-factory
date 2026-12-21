@@ -30,12 +30,18 @@ test('text is readable on its surfaces in both modes', () => {
   const pairs = [
     ...(['text', 'text-secondary', 'muted', 'accent-text', 'success', 'warning', 'error'] as const)
       .flatMap(text => surfaces.map(surface => [text, surface] as const)),
-    ['text', 'inline-code'], ['text', 'hover'], ['text', 'selected'], ['on-button', 'button'], ['on-button', 'button-hover'],
+    ['text', 'inline-code'], ['text', 'hover'], ['muted', 'hover'], ['text', 'selected'], ['on-button', 'button'], ['on-button', 'button-hover'],
+    ['accent-on-dark', 'tooltip'],
   ] as const
   const unreadable = pairs.flatMap(([text, surface]) => ([0, 1] as const)
     .map(mode => [text, surface, mode, contrast(colors[text][mode], colors[surface][mode])] as const)
     .filter(([,,, ratio]) => ratio < 4.5))
   assert.deepEqual(unreadable, [])
+})
+
+test('the sweep over the text of a running agent is visible', () => {
+  const colorOf = (token: string) => Object.entries(tokens).find(([, names]) => names.includes(token))?.[0]
+  assert.notEqual(colorOf('alias-label-deep-diving-shimmer'), colorOf('alias-label-deep-diving'))
 })
 
 test('no token takes two colors', () => {

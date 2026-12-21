@@ -147,7 +147,7 @@ dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, a
 
 ## Factory theme
 
-This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of code diffs, syntax highlighting, charts and file icons. To get dsh's own colors back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
+This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of syntax highlighting, charts and file icons. To get dsh's own colors back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
 
 ## Choosing another provider
 
