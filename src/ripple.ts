@@ -54,12 +54,15 @@ function ripple(): void {
         let crest = 0
         let trail = 0
         for (const wave of waves) {
-          const distance = Math.hypot(x - wave.x, y - wave.y)
+          // `Math.hypot` is slower, and this runs for every spot on the page.
+          const distance = Math.sqrt((x - wave.x) ** 2 + (y - wave.y) ** 2)
           const behind = wave.radius - distance
           const ring = Math.max(0, Math.round(behind / RING_GAP))
           const strength = RINGS[ring]
-          if (!strength) continue
-          const level = strength * wave.fade * (1 - 0.5 * distance / wave.reach) * Math.exp(-(((behind - ring * RING_GAP) / RING_WIDTH) ** 2))
+          const offset = behind - ring * RING_GAP
+          // Too far from a ring to show.
+          if (!strength || Math.abs(offset) > 1.7 * RING_WIDTH) continue
+          const level = strength * wave.fade * (1 - 0.5 * distance / wave.reach) * Math.exp(-((offset / RING_WIDTH) ** 2))
           if (ring) trail += level
           else crest += level
         }
@@ -73,13 +76,17 @@ function ripple(): void {
     }
   }
 
+  // dsh closes an open menu before the click arrives, so look when the button goes down.
+  let closesMenu = false
+  addEventListener('pointerdown', () => { closesMenu = !!document.querySelector('[data-menu-material]') }, true)
+
   document.addEventListener('click', (event) => {
     const page = document.querySelector('[data-home-whale]')?.closest('[data-phase=hero]')
     const target = event.target as Element
     const selection = getSelection()
-    if (!page?.contains(target) || target.closest(CONTROLS) || drops.length === MAX_DROPS
+    if (!page?.contains(target) || target.closest(CONTROLS) || closesMenu || drops.length === MAX_DROPS
       || (selection && !selection.isCollapsed && page.contains(selection.anchorNode))
-      || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+      || matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)').matches) return
     if (canvas.parentNode !== page) page.append(canvas)
     const { left, top } = canvas.getBoundingClientRect()
     drops.push({ x: event.clientX - left, y: event.clientY - top, start: performance.now() })

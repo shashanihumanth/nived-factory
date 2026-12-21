@@ -62,4 +62,4 @@ Undecided: enhancements to the theme. Add them here when they are planned.
 ## Accessibility & Inclusion
 
 - Text has a contrast of at least 4.5:1, in light and dark mode. Only disabled text may be fainter.
-- The logo stays still, and the character ripple does not appear, for people who ask their system for less motion.
+- The logo stays still, and the character ripple does not appear, for people who ask their system for less motion. The ripple also stays away in high-contrast mode.

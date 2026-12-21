@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { chromium, type Browser, type Page } from 'playwright-core'
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core'
 import { css, script } from '../src/ripple.ts'
 
 let browser: Browser
@@ -8,8 +8,8 @@ before(async () => { browser = await chromium.launch({ channel: 'chrome' }) })
 after(() => browser.close())
 
 /** The parts of dsh's new session page that the ripple relies on. */
-async function open(reducedMotion: 'reduce' | 'no-preference' = 'no-preference'): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 800, height: 600 }, reducedMotion })
+async function open(options: BrowserContextOptions = {}): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: 800, height: 600 }, reducedMotion: 'no-preference', ...options })
   await page.setContent(`<style>${css}</style><script>${script}</script>
     <body style="margin:0;--dsw-alias-brand-primary:#ff0000;--dsw-alias-label-caption:#0000ff">
     <aside style="position:absolute;width:200px;height:600px">Sidebar</aside>
@@ -77,9 +77,26 @@ test('stops when a conversation opens', async () => {
   await page.close()
 })
 
-test('does nothing for people who ask for less motion', async () => {
-  const page = await open('reduce')
+test('a click that closes a menu does nothing else', async () => {
+  const page = await open()
+  await page.evaluate(() => {
+    const menu = document.createElement('div')
+    menu.dataset.menuMaterial = ''
+    document.body.append(menu)
+    document.addEventListener('pointerdown', () => menu.remove(), true)
+  })
   await page.mouse.click(500, 300)
   assert.equal(await ripples(page), 0)
+  await page.mouse.click(500, 300)
+  assert.equal(await ripples(page), 1)
   await page.close()
+})
+
+test('does nothing for people who ask for less motion or high contrast', async () => {
+  for (const options of [{ reducedMotion: 'reduce' }, { forcedColors: 'active' }] as const) {
+    const page = await open(options)
+    await page.mouse.click(500, 300)
+    assert.equal(await ripples(page), 0)
+    await page.close()
+  }
 })
