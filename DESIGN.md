@@ -54,7 +54,17 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 - **Logo:** `brand/logo.svg`, in `accent` with moving eyes. They stay still for people who ask their system for less motion. The browser tab shows a still version. The eyes move in about five small steps a second, which looks smooth at this size and costs little; a larger logo needs more steps.
 - **Name:** `brand/name.svg`, already turned into shapes, so no font is needed. "Nived" is Nunito 800 at 20px in `text`; "factory" is JetBrains Mono 400 at 15px in `muted`, set slightly tighter, because it is the quieter word.
 - **Size:** the logo is 24px, the name 115 by 24px, and dsh's 5px gap stays between them. The letters stand 14px high, and "Nived" is centered on the logo.
-- **Where:** the open and collapsed sidebar, the browser tab icon and its title. The new session page keeps dsh's logo.
+- **Where:** the open and collapsed sidebar, the browser tab icon and its title. The new session page has no logo: the greeting stands there alone.
+
+## Greeting
+
+- **Words:** "What's up next, Ada?" on the new session page, in place of dsh's logo, headline and preview badge. It uses the first word of the DeepSeek account's name, or else of the user's full name on the computer, or else the login name with a capital letter.
+- **Type:** Newsreader 400 at 42px with 50px lines, slightly tight, in `text`. It is the only serif in dsh, so it needs no color or size tricks to lead the page. Use it for nothing else.
+- **Space:** 32px down to the workspace row. A narrow page breaks the line before the name.
+- **Entrance:** it fades in and rises 8px once, in 0.6 seconds. It is simply there for people who ask their system for less motion.
+- Side chats keep dsh's headline.
+
+`src/greeting.ts` holds it. The font is `brand/newsreader.woff2`, cut down to one weight and Latin letters; names in other scripts use the browser's serif.
 
 ## Controls
 
@@ -67,13 +77,13 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 - **Character ripple:** a click on a blank part of the new session page sends out a ring of the symbols `.:-+*#`, like a drop falling in water. The leading ring is `accent`; three fainter rings in `caption` follow it. It fades with distance and is gone after about two seconds.
 - The symbols stay on a fixed grid, behind the page's content, and are faint so that text over them stays readable. Waves that cross add up.
-- It replaces dsh's whale animation; the whale logo stays. Nothing moves until a click, and nothing appears for people who ask their system for less motion or high contrast. A click that closes a menu starts no wave.
+- It replaces dsh's whale animation. Nothing moves until a click, and nothing appears for people who ask their system for less motion or high contrast. A click that closes a menu starts no wave.
 
 `src/ripple.ts` holds it.
 
 ## What stays as dsh has it
 
-- Fonts, text sizes, spacing, corners, shadows and icons, except in the controls above.
+- Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting and controls above.
 - Colors that carry their own meaning: diff backgrounds, syntax highlighting, charts and file icons. Diff text in a chat uses `success` and `error`.
 
 ## Rules for new interface work
