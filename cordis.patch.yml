@@ -5,6 +5,8 @@
       name: nived-factory/web-search
     - id: nived-factory-web-fetch
       name: nived-factory/web-fetch
+    - id: nived-factory-theme
+      name: nived-factory/theme
 
 - id: web
   config:

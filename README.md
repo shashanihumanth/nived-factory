@@ -2,13 +2,14 @@
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
 
-The project is at an early stage. It currently has three components:
+The project is at an early stage. It currently has four components:
 
 | Component | What it adds |
 |---|---|
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode |
 
 ## Requirements
 
@@ -144,6 +145,10 @@ Agents often send several searches at once. SearXNG handles 4 at a time by defau
 
 dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, and many documentation sites fill those with scripts and menus. This component uses the same fetcher but first removes scripts, menus and styling, and keeps the page's main content. Up to 200,000 characters of what remains are converted. It sends no credentials, and it cannot read PDFs or pages that need JavaScript or sign-in.
 
+## Factory theme
+
+This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of code diffs, syntax highlighting, charts and file icons. To get dsh's own colors back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
+
 ## Choosing another provider
 
 To use another provider for search or fetch, or after you switch one of these components off, choose one in **Plugins → Web search and fetch**.
@@ -166,6 +171,7 @@ Restart dsh after a build to load the new code.
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `docs/` | The plugin page's detail document |
+| `DESIGN.md` | The theme's colors and the rules for interface work |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 

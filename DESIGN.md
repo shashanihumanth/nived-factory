@@ -1,0 +1,57 @@
+# Design
+
+How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps that Factory builds get the look their user chooses.
+
+## Principles
+
+- **Quiet grays, one accent.** Surfaces and text are neutral gray. Coral marks what is active or ready to send, and nothing else.
+- **Main buttons are neutral.** Near-black in light mode, near-white in dark mode. Among buttons, only send is filled with coral.
+- **Readable first.** Text has a contrast of at least 4.5:1 on the surfaces it sits on. Coral is too light for small text, so links use `accent-text`. Captions and disabled text may be fainter.
+- **Depth by shade.** In dark mode, the closer a surface is to the user, the lighter it is.
+
+## Colors
+
+| Name | Light | Dark | Used for |
+|---|---|---|---|
+| `background` | `#ffffff` | `#1f1f1f` | Page and conversation |
+| `sidebar` | `#fafafa` | `#242424` | Sidebar |
+| `panel` | `#f3f3f3` | `#2a2a2a` | Code blocks, cards, tool output |
+| `dialog` | `#ffffff` | `#2a2a2a` | Settings and other dialogs |
+| `raised` | `#ffffff` | `#333333` | Message box, menus, floating buttons |
+| `bubble` | `#f3f3f3` | `#333333` | Your messages |
+| `inline-code` | `#f2f2f2` | `#303030` | Code inside a sentence, tags, citations |
+| `hover` | `#ededed` | `#3d3d3d` | Solid hover fill |
+| `hover-tint` | `rgb(0 0 0 / 5%)` | `rgb(255 255 255 / 8%)` | Hover over any surface, and the open session in the sidebar |
+| `selected` | `#d6d6d6` | `#454545` | Solid selected fill |
+| `selected-tint` | `rgb(0 0 0 / 14%)` | `rgb(255 255 255 / 15%)` | Selected or pressed row on any surface |
+| `tooltip` | `#1f1f1f` | `#454545` | Tooltips, toasts, hover cards |
+| `border` | `#e5e5e5` | `#363636` | Dividers and outlines |
+| `border-strong` | `#dbdbdb` | `#434343` | Outlines that must stand out |
+| `text` | `#191919` | `#efefef` | Headings and body text |
+| `text-secondary` | `#3d3d3d` | `#c8c8c8` | Supporting text |
+| `muted` | `#666666` | `#9e9e9e` | Labels and metadata |
+| `caption` | `#767676` | `#909090` | Placeholders and fine print |
+| `disabled` | `#c4c4c4` | `#5c5c5c` | Disabled text |
+| `button` | `#1f1f1f` | `#eeeeee` | Main buttons |
+| `button-hover` | `#3d3d3d` | `#d6d6d6` | Main buttons, hovered |
+| `on-button` | `#ffffff` | `#1f1f1f` | Text on main buttons |
+| `accent` | `#c56141` | `#c56141` | Send button, switches, progress |
+| `accent-hover` | `#b05336` | `#b05336` | Send button, hovered |
+| `accent-soft` | `#f8e9e4` | `#48302a` | Tinted badges and highlights |
+| `accent-text` | `#9c4f36` | `#d98a6f` | Links, active tabs, focus rings |
+| `success` | `#327c35` | `#5db872` | Success |
+| `warning` | `#885909` | `#e39b11` | Warnings |
+| `error` | `#a32a2c` | `#e88080` | Errors |
+
+`src/theme.ts` gives each color to the dsh tokens that need it. A test fails if this table and that file differ.
+
+## What stays as dsh has it
+
+- Fonts, text sizes, spacing, corners, shadows and icons.
+- Colors that carry their own meaning: code diffs, syntax highlighting, charts and file icons.
+
+## Rules for new interface work
+
+- Use dsh's `--dsw-alias-*` tokens in components, never a color value. The theme then applies by itself.
+- To change a color, change it here and in `src/theme.ts`. Check light and dark mode.
+- Add a color only when none of these fits.
