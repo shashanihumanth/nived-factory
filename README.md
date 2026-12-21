@@ -9,7 +9,7 @@ The project is at an early stage. It currently has four components:
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
-| Factory theme | Neutral grays with a coral accent, in light and dark mode |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode, and the Nived Factory logo and name |
 
 ## Requirements
 
@@ -147,7 +147,7 @@ dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, a
 
 ## Factory theme
 
-This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of syntax highlighting, charts and file icons. To get dsh's own colors back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
+This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
 
 ## Choosing another provider
 
@@ -170,6 +170,7 @@ Restart dsh after a build to load the new code.
 | `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
+| `brand/` | The logo and name shown in the sidebar and browser tab |
 | `docs/` | The plugin page's detail document |
 | `DESIGN.md` | The theme's colors and the rules for interface work |
 

@@ -47,6 +47,13 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/theme.ts` gives each color to the dsh tokens that need it. A test fails if this table and that file differ.
 
+## Brand
+
+- **Logo:** `brand/logo.svg`, in `accent` with moving eyes. They stay still for people who ask their system for less motion. The browser tab shows a still version.
+- **Name:** `brand/name.svg`, already turned into shapes, so no font is needed. "Nived" is Nunito 800 at 20px in `text`; "factory" is JetBrains Mono 400 at 16px in `muted`.
+- **Size:** the logo is 24px, the name 122 by 24px, and dsh's 5px gap stays between them. The letters stand 14px high on the same line as dsh's own.
+- **Where:** the open and collapsed sidebar, the browser tab icon and its title. The new session page keeps dsh's logo.
+
 ## What stays as dsh has it
 
 - Fonts, text sizes, spacing, corners, shadows and icons.
