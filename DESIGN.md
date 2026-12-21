@@ -52,13 +52,20 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 ## Brand
 
 - **Logo:** `brand/logo.svg`, in `accent` with moving eyes. They stay still for people who ask their system for less motion. The browser tab shows a still version. The eyes move in about five small steps a second, which looks smooth at this size and costs little; a larger logo needs more steps.
-- **Name:** `brand/name.svg`, already turned into shapes, so no font is needed. "Nived" is Nunito 800 at 20px in `text`; "factory" is JetBrains Mono 400 at 16px in `muted`.
-- **Size:** the logo is 24px, the name 122 by 24px, and dsh's 5px gap stays between them. The letters stand 14px high on the same line as dsh's own.
+- **Name:** `brand/name.svg`, already turned into shapes, so no font is needed. "Nived" is Nunito 800 at 20px in `text`; "factory" is JetBrains Mono 400 at 15px in `muted`, set slightly tighter, because it is the quieter word.
+- **Size:** the logo is 24px, the name 115 by 24px, and dsh's 5px gap stays between them. The letters stand 14px high, and "Nived" is centered on the logo.
 - **Where:** the open and collapsed sidebar, the browser tab icon and its title. The new session page keeps dsh's logo.
+
+## Controls
+
+- **New Session** in the open sidebar looks like the rows below it: 32px high, a 16px icon, no border or fill, and `hover-tint` when hovered.
+- **Buttons under a message** are 24px wide with a 15px icon and no gap between them, in `caption`. They grow with the text size in Settings.
+
+`src/controls.ts` holds both.
 
 ## What stays as dsh has it
 
-- Fonts, text sizes, spacing, corners, shadows and icons.
+- Fonts, text sizes, spacing, corners, shadows and icons, except in the controls above.
 - Colors that carry their own meaning: diff backgrounds, syntax highlighting, charts and file icons. Diff text in a chat uses `success` and `error`.
 
 ## Rules for new interface work

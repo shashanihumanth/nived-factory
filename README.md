@@ -13,7 +13,7 @@ The project is at an early stage. It currently has four components:
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
-| Factory theme | Neutral grays with a coral accent, in light and dark mode, and the Nived Factory logo and name |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, and a simpler New Session row and message buttons |
 
 ## Requirements
 
@@ -151,7 +151,7 @@ dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, a
 
 ## Factory theme
 
-This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts and layout do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
+This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. Fonts do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab, shows **New Session** as a normal sidebar row, and moves the buttons under a message closer together. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
 
 ## Choosing another provider
 

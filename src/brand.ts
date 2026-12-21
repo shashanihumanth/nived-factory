@@ -21,8 +21,8 @@ export const css = [
   // Set here because the image itself cannot see this preference.
   `@media (prefers-reduced-motion:reduce){${SIDEBAR_LOGO}{background-image:url("${dataUrl(stillLogo)}")}}`,
   // One mask, two colors: the gradient switches between the words.
-  `${NAME}{width:122px;background:linear-gradient(90deg,var(--dsw-alias-label-primary) 55px,var(--dsw-alias-label-tertiary) 0);`
-    + `mask:url("${dataUrl(artwork('name.svg'))}") left/122px 24px no-repeat}`,
+  `${NAME}{width:115px;background:linear-gradient(90deg,var(--dsw-alias-label-primary) 55px,var(--dsw-alias-label-tertiary) 0);`
+    + `mask:url("${dataUrl(artwork('name.svg'))}") left/115px 24px no-repeat}`,
 ].join('')
 
 /** dsh's page code always writes its own name into the tab title, so this renames it on the way in. */

@@ -1,7 +1,8 @@
-/** Recolors dsh's own light and dark modes and shows our brand. Both are described in `DESIGN.md`. */
+/** Recolors dsh's own light and dark modes, shows our brand and restyles two controls. All are described in `DESIGN.md`. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { brandPage, css as brandCss } from './brand.ts'
+import { css as controlsCss } from './controls.ts'
 
 export const name = 'nived-factory-theme'
 export const inject = ['webServer']
@@ -121,6 +122,6 @@ export const css = `html body{${declarations(0)}}html body[data-ds-dark-theme]{$
 
 export function apply(ctx: Context): void {
   // In the page itself, so the colors are there from the first paint. Open pages change when they reload.
-  ctx.on('webserver/index-inject', (table) => { table.push({ kind: 'style', text: css + brandCss }) })
+  ctx.on('webserver/index-inject', (table) => { table.push({ kind: 'style', text: css + brandCss + controlsCss }) })
   ctx.effect(() => ctx.webServer.tapIndex(brandPage))
 }
