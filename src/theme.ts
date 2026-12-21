@@ -23,10 +23,11 @@ export const colors = {
   'hover-card': ['#1f1f1f', '#2a2a2a'],
   border: ['#e5e5e5', '#363636'],
   'border-strong': ['#dbdbdb', '#434343'],
+  'border-menu': ['#e5e5e5', '#5c5c5c'],
   text: ['#191919', '#efefef'],
   'text-secondary': ['#3d3d3d', '#c8c8c8'],
   muted: ['#666666', '#b0b0b0'],
-  caption: ['#767676', '#909090'],
+  caption: ['#6f6f6f', '#9b9b9b'],
   disabled: ['#c4c4c4', '#5c5c5c'],
   button: ['#1f1f1f', '#eeeeee'],
   'button-hover': ['#3d3d3d', '#d6d6d6'],
@@ -34,15 +35,16 @@ export const colors = {
   accent: ['#c56141', '#c56141'],
   'accent-hover': ['#b05336', '#b05336'],
   'accent-soft': ['#f8e9e4', '#48302a'],
-  'accent-text': ['#9c4f36', '#d98a6f'],
+  'accent-text': ['#9c4f36', '#e09b83'],
   'accent-on-dark': ['#e5a48d', '#e5a48d'],
-  success: ['#2d7531', '#5db872'],
+  success: ['#2b7230', '#66bf7b'],
   warning: ['#885909', '#e39b11'],
-  error: ['#a32a2c', '#e88080'],
+  error: ['#a32a2c', '#ed9595'],
+  assistant: ['#73569c', '#b095da'],
 } as const satisfies Record<string, readonly [light: string, dark: string]>
 
 /** The dsh tokens that take each color, without their `--dsw-` prefix. Every other token keeps dsh's value. */
-export const tokens: Record<keyof typeof colors, readonly string[]> = {
+export const tokens: Partial<Record<keyof typeof colors, readonly string[]>> = {
   // The last one is only the badge in agent questions, whose text is `accent`.
   background: ['alias-bg-base', 'alias-bg-document-preview', 'specific-sidebar-nav-item-active-accent'],
   sidebar: ['alias-bg-layer-1', 'specific-sidebar-fill'],
@@ -90,6 +92,22 @@ export const tokens: Record<keyof typeof colors, readonly string[]> = {
   error: ['alias-state-error-primary'],
 }
 
+const drawnBy = (plugin: string) => `[data-plugin="@deepseek-ai/dsh-client-ui-${plugin}"]`
+
+/** Places where a token needs another color than in the rest of dsh. */
+export const exceptions: readonly (readonly [place: string, tokens: readonly string[], color: keyof typeof colors])[] = [
+  // dsh mixes these two, blue and red, into violet. With our coral the mix is red, like an error.
+  [`${drawnBy('trajectory')} :is([data-role-kind=message],[data-timeline-span=message],aside)`,
+    ['alias-brand-primary-new-colorprimary-new-color', 'alias-state-error-secondary'], 'assistant'],
+  // Small text, for which `accent` is too light.
+  [`:is(${drawnBy('user-questions')},${drawnBy('model-selection')})`, ['alias-button-info-fill'], 'accent-text'],
+  [`${drawnBy('settings-subagent')} button:not([role=switch])`, ['alias-brand-primary'], 'accent-text'],
+  // The icon on a failed upload, over `error`.
+  [drawnBy('attachment'), ['alias-label-on-color'], 'on-button'],
+  // A menu has the same color as the message box it opens over.
+  ['[data-menu-material]', ['elevation-stroke-color'], 'border-menu'],
+]
+
 function declarations(mode: 0 | 1): string {
   return Object.entries(tokens)
     .flatMap(([color, names]) => names.map(token => `--dsw-${token}:${colors[color as keyof typeof colors][mode]}`))
@@ -98,6 +116,8 @@ function declarations(mode: 0 | 1): string {
 
 /** `html` makes these rules win over dsh's own, which load later on plain `body`. */
 export const css = `html body{${declarations(0)}}html body[data-ds-dark-theme]{${declarations(1)}}`
+  + exceptions.flatMap(([place, names, color]) => (['', '[data-ds-dark-theme]'] as const)
+    .map((dark, mode) => `html body${dark} ${place}{${names.map(token => `--dsw-${token}:${colors[color][mode]}`).join(';')}}`)).join('')
 
 export function apply(ctx: Context): void {
   // In the page itself, so the colors are there from the first paint. Open pages change when they reload.

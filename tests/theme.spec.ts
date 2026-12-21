@@ -8,13 +8,16 @@ import * as theme from '../src/theme.ts'
 
 const { colors, tokens } = theme
 
-/** WCAG contrast between two `#rrggbb` colors. */
-function contrast(a: string, b: string): number {
+type Rgb = [number, number, number]
+const rgb = (hex: string) => [1, 3, 5].map(at => Number.parseInt(hex.slice(at, at + 2), 16)) as Rgb
+/** `top` with the given opacity over `below`. */
+const blend = (top: Rgb, opacity: number, below: Rgb) => top.map((channel, i) => channel * opacity + below[i]! * (1 - opacity)) as Rgb
+
+/** WCAG contrast between two colors. */
+function contrast(a: Rgb, b: Rgb): number {
   const [light, dark] = [a, b].map((color) => {
-    const [r, g, blue] = [1, 3, 5].map((at) => {
-      const channel = Number.parseInt(color.slice(at, at + 2), 16) / 255
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
-    })
+    const [r, g, blue] = color.map(value => value / 255)
+      .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
     return 0.2126 * r! + 0.7152 * g! + 0.0722 * blue!
   }).sort((x, y) => y - x)
   return (light! + 0.05) / (dark! + 0.05)
@@ -26,17 +29,37 @@ test('DESIGN.md lists exactly the colors in the code', () => {
   assert.deepEqual(rows, Object.entries(colors))
 })
 
+const surfaces = ['background', 'sidebar', 'panel', 'dialog', 'raised', 'bubble'] as const
+
 test('text is readable on its surfaces in both modes', () => {
-  const surfaces = ['background', 'sidebar', 'panel', 'dialog', 'raised', 'bubble'] as const
   const pairs = [
-    ...(['text', 'text-secondary', 'muted', 'accent-text', 'success', 'warning', 'error'] as const)
+    ...(['text', 'text-secondary', 'muted', 'caption', 'accent-text', 'success', 'warning', 'error'] as const)
       .flatMap(text => surfaces.map(surface => [text, surface] as const)),
     ['text', 'inline-code'], ['text', 'hover'], ['muted', 'hover'], ['text', 'selected'], ['on-button', 'button'], ['on-button', 'button-hover'],
-    ['accent-on-dark', 'tooltip'],
+    ['accent-on-dark', 'tooltip'], ['on-button', 'error'],
   ] as const
   const unreadable = pairs.flatMap(([text, surface]) => ([0, 1] as const)
-    .map(mode => [text, surface, mode, contrast(colors[text][mode], colors[surface][mode])] as const)
+    .map(mode => [text, surface, mode, contrast(rgb(colors[text][mode]), rgb(colors[surface][mode]))] as const)
     .filter(([,,, ratio]) => ratio < 4.5))
+  assert.deepEqual(unreadable, [])
+})
+
+test('text is readable where dsh lays a see-through color under it', () => {
+  // dsh's own values: tags and badges use 10% of their text color, delete buttons a red hover, Trajectory labels 15%.
+  const dangerHover = [[[236, 19, 19], 0.05], [[242, 90, 90], 0.15]] as const
+  const hover = [[[0, 0, 0], 0.05], [[255, 255, 255], 0.08]] as const
+  const unreadable = ([0, 1] as const).flatMap((mode) => {
+    const color = (name: keyof typeof colors) => rgb(colors[name][mode])
+    const under = (tint: readonly [readonly number[], number], surface: Rgb) => blend(tint[0] as Rgb, tint[1], surface)
+    return [
+      ...surfaces.flatMap(surface => [
+        ...(['success', 'error', 'accent-text'] as const).map(text => [`${text} tag`, surface, contrast(color(text), blend(color(text), 0.1, color(surface)))] as const),
+        ['error on delete hover', surface, contrast(color('error'), under(dangerHover[mode], color(surface)))] as const,
+        ...(['text', 'text-secondary', 'muted'] as const).map(text => [`${text} on hover`, surface, contrast(color(text), under(hover[mode], color(surface)))] as const),
+      ]),
+      ['assistant label', 'sidebar', contrast(color('assistant'), blend(color('assistant'), 0.15, color('sidebar')))] as const,
+    ].filter(([,, ratio]) => ratio < 4.5).map(found => [mode, ...found])
+  })
   assert.deepEqual(unreadable, [])
 })
 
@@ -65,7 +88,9 @@ test('adds its styles to the page only while it is on', async () => {
   const plugin = await ctx.plugin(theme)
   assert.deepEqual(rows(), [{ kind: 'style', text: theme.css + brandCss }])
   assert.deepEqual(taps, [brandPage])
-  assert.match(theme.css, /^html body\{[^{}]*--dsw-alias-bg-base:#ffffff;[^{}]*\}html body\[data-ds-dark-theme\]\{[^{}]*--dsw-alias-bg-base:#1f1f1f;[^{}]*\}$/)
+  assert.match(theme.css, /^html body\{[^{}]*--dsw-alias-bg-base:#ffffff;[^{}]*\}html body\[data-ds-dark-theme\]\{[^{}]*--dsw-alias-bg-base:#1f1f1f;[^{}]*\}/)
+  assert.ok(theme.css.includes(`html body [data-menu-material]{--dsw-elevation-stroke-color:${colors['border-menu'][0]}}`))
+  assert.ok(theme.css.includes(`html body[data-ds-dark-theme] [data-menu-material]{--dsw-elevation-stroke-color:${colors['border-menu'][1]}}`))
   await plugin.dispose()
   assert.deepEqual(rows(), [])
   assert.deepEqual(taps, [])

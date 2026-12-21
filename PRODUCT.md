@@ -61,5 +61,5 @@ Undecided: enhancements to the theme. Add them here when they are planned.
 
 ## Accessibility & Inclusion
 
-- Text has a contrast of at least 4.5:1, in light and dark mode. Captions and disabled text may be fainter.
+- Text has a contrast of at least 4.5:1, in light and dark mode. Only disabled text may be fainter.
 - The logo stays still for people who ask their system for less motion.
