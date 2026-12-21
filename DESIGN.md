@@ -63,6 +63,14 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/controls.ts` holds both.
 
+## Motion
+
+- **Character ripple:** a click on a blank part of the new session page sends out a ring of the symbols `.:-+*#`, like a drop falling in water. The leading ring is `accent`; three fainter rings in `caption` follow it. It fades with distance and is gone after about two seconds.
+- The symbols stay on a fixed grid, behind the page's content, and are faint so that text over them stays readable. Waves that cross add up.
+- It replaces dsh's whale animation; the whale logo stays. Nothing moves until a click, and nothing appears for people who ask their system for less motion or high contrast. A click that closes a menu starts no wave.
+
+`src/ripple.ts` holds it.
+
 ## What stays as dsh has it
 
 - Fonts, text sizes, spacing, corners, shadows and icons, except in the controls above.
