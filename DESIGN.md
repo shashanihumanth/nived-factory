@@ -6,7 +6,7 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 - **Quiet grays, one accent.** Surfaces and text are neutral gray. Coral marks what is active or ready to send, and nothing else.
 - **Main buttons are neutral.** Near-black in light mode, near-white in dark mode. Among buttons, only send is filled with coral.
-- **Readable first.** Text has a contrast of at least 4.5:1 on the surfaces it sits on. Coral is too light for small text, so links use `accent-text`. Captions and disabled text may be fainter.
+- **Readable first.** Text has a contrast of at least 4.5:1 on the surfaces it sits on. Coral is too light for small text, so links and badges use `accent-text`. This includes captions, hints, and text on a tint of its own color or on a hovered row. Only disabled text may be fainter.
 - **Depth by shade.** In dark mode, the closer a surface is to the user, the lighter it is.
 
 ## Colors
@@ -28,10 +28,11 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 | `hover-card` | `#1f1f1f` | `#2a2a2a` | Hover cards |
 | `border` | `#e5e5e5` | `#363636` | Dividers and outlines |
 | `border-strong` | `#dbdbdb` | `#434343` | Outlines that must stand out |
+| `border-menu` | `#e5e5e5` | `#5c5c5c` | Edge of menus, which open over surfaces of the same color |
 | `text` | `#191919` | `#efefef` | Headings and body text |
 | `text-secondary` | `#3d3d3d` | `#c8c8c8` | Supporting text |
 | `muted` | `#666666` | `#b0b0b0` | Labels and metadata |
-| `caption` | `#767676` | `#909090` | Placeholders and fine print |
+| `caption` | `#6f6f6f` | `#9b9b9b` | Placeholders and fine print |
 | `disabled` | `#c4c4c4` | `#5c5c5c` | Disabled text |
 | `button` | `#1f1f1f` | `#eeeeee` | Main buttons |
 | `button-hover` | `#3d3d3d` | `#d6d6d6` | Main buttons, hovered |
@@ -39,13 +40,14 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 | `accent` | `#c56141` | `#c56141` | Send button, switches, progress |
 | `accent-hover` | `#b05336` | `#b05336` | Send button, hovered |
 | `accent-soft` | `#f8e9e4` | `#48302a` | Tinted badges and highlights |
-| `accent-text` | `#9c4f36` | `#d98a6f` | Links, active tabs, focus rings |
+| `accent-text` | `#9c4f36` | `#e09b83` | Links, active tabs, focus rings |
 | `accent-on-dark` | `#e5a48d` | `#e5a48d` | Links in toasts, which are dark in both modes |
-| `success` | `#2d7531` | `#5db872` | Success |
+| `success` | `#2b7230` | `#66bf7b` | Success |
 | `warning` | `#885909` | `#e39b11` | Warnings |
-| `error` | `#a32a2c` | `#e88080` | Errors |
+| `error` | `#a32a2c` | `#ed9595` | Errors |
+| `assistant` | `#73569c` | `#b095da` | The assistant's steps in Trajectory |
 
-`src/theme.ts` gives each color to the dsh tokens that need it. A test fails if this table and that file differ.
+`src/theme.ts` gives each color to the dsh tokens that need it, and lists the few places where a token needs another color. A test fails if this table and that file differ.
 
 ## Brand
 
