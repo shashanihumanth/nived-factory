@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import type { IndexInjection } from '@deepseek-ai/dsh-host-webserver'
-import { brandPage, css as brandCss } from '../src/brand.ts'
+import { brandPage, css as brandCss, titleScript } from '../src/brand.ts'
 import * as theme from '../src/theme.ts'
 
 const { colors, tokens } = theme
@@ -83,16 +83,16 @@ test('the page gets our title and a single still icon', () => {
     <title>DeepSeek Harness</title></head>`)
   assert.equal(page.match(/<title>(.*?)<\/title>/)?.[1], 'Nived Factory')
   const icons = [...page.matchAll(/<link rel="icon"[^>]*href="data:image\/svg\+xml,([^"]*)"/g)].map(match => decodeURIComponent(match[1]!))
+  assert.ok(page.includes(titleScript))
   assert.equal(page.match(/rel="icon"/g)?.length, 1)
   assert.match(icons[0]!, /^<svg[^]*<\/svg>\s*$/)
   assert.doesNotMatch(icons[0]!, /animation/)
 })
 
 test('renames dsh in the tab title and leaves session names alone', () => {
-  const script = brandPage('<title></title>').match(/<script>(.*)<\/script>/)![1]!
   class Document { stored = ''; get title() { return this.stored } set title(text) { this.stored = text } }
   const document = new Document()
-  new Function('Document', 'document', script)(Document, document)
+  new Function('Document', 'document', titleScript)(Document, document)
   const shown = (title: string) => { document.title = title; return document.title }
   assert.equal(shown('DeepSeek Harness'), 'Nived Factory')
   assert.equal(shown('Compare DeepSeek Harness — DeepSeek Harness'), 'Compare DeepSeek Harness — Nived Factory')

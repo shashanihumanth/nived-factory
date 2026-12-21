@@ -26,7 +26,7 @@ export const css = [
 ].join('')
 
 /** dsh's page code always writes its own name into the tab title, so this renames it on the way in. */
-const titleScript = `{const title=Object.getOwnPropertyDescriptor(Document.prototype,'title');`
+export const titleScript = `{const title=Object.getOwnPropertyDescriptor(Document.prototype,'title');`
   + `Object.defineProperty(document,'title',{configurable:true,get(){return title.get.call(this)},`
   + `set(text){title.set.call(this,String(text).replace(/(^| — )DeepSeek Harness$/,'$1Nived Factory'))}})}`
 
