@@ -166,7 +166,7 @@ When you run `/implement-spec`, a **Dashboard** tab appears beside **Trajectory*
 
 The tab only shows things. To steer the run, write in the chat; to answer a comment, follow its link to GitHub. If you continue a run in a new chat, both chats show the whole run.
 
-The dashboard sees what agents do through dsh and git at once, and asks GitHub about every 15 seconds while the tab is open, through your own `gh`. The agents do not report to it, and it costs no tokens. Without GitHub it shows the agents, branches and worktrees, but no board. It reads up to 100 tickets and the latest 50 comments of a spec.
+The dashboard sees what agents do through dsh and git at once, and asks GitHub about every 15 seconds while the tab is open, through your own `gh`. The agents do not report to it, and it costs no tokens. Anyone can comment on a public issue, so only comments from your own account, which the agents use, can move a ticket or count as its report. Without GitHub it shows the agents, branches and worktrees, but no board. It reads up to 100 tickets and the latest 50 comments of a spec.
 
 ## Choosing another provider
 

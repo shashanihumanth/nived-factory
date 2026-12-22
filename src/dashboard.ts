@@ -23,6 +23,7 @@ export async function apply(ctx: Context): Promise<void> {
   const watchers = new Map<string, RunWatcher>()
 
   ctx.on('session/event', (session, event) => {
+    reader.forget(session.id)
     if (watchers.size === 0) return
     const lead = event.type === 'user/message' && event.data.source.kind === 'skill-invocation' && event.data.source.name === 'implement-spec'
     for (const watcher of watchers.values()) watcher.changed(session, lead)

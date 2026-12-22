@@ -10,7 +10,6 @@ export interface AgentView {
   parent: string | null
   mode: string
   title: string
-  label: string
   role: Role
   ticket: number | null
   status: 'working' | 'waiting' | 'done' | 'failed'
@@ -49,7 +48,8 @@ export interface GitHubState {
   repository: { name: string, url: string }
   spec: { title: string, url: string, closed: boolean }
   tickets: { number: number, title: string, url: string, labels: string[], closedAt: number | null, blockedBy: { number: number, closed: boolean }[] }[]
-  comments: { at: number, url: string, author: string, html: string, text: string }[]
+  /** `own` marks those of the user's account, which agents use too. */
+  comments: { at: number, url: string, author: string, own: boolean, html: string, text: string }[]
   pullRequest: {
     number: number, url: string, state: 'draft' | 'ready' | 'merged' | 'closed', createdAt: number, mergedAt: number | null
     checks: Check[]
@@ -100,7 +100,7 @@ export interface RunView {
   alerts: { title: string, detail: string, session: string | null, url: string | null }[]
   branches: { name: string, url: string | null, state: string, removed: boolean }[]
   pullRequest: { number: number, url: string, state: 'draft' | 'ready' | 'merged' | 'closed', checks: Check[] } | null
-  comments: { at: number, url: string, author: string, html: string }[]
+  comments: { at: number, url: string, author: string, own: boolean, html: string }[]
   events: { at: number, kind: 'start' | 'retry' | 'fail' | 'merge' | 'review' | 'pass', text: string, url: string | null }[]
   reviewRounds: number
   tokens: number
@@ -142,7 +142,7 @@ function agentView(member: Member, index: number): AgentView {
     ? { role: 'lead' as const, ticket: null, title: 'Lead' }
     : jobOf(member.name, member.label, activity.worktrees.map(({ branch }) => branch))
   return {
-    id: member.id, parent: member.parent, mode: member.mode, label: member.label, ...job, status,
+    id: member.id, parent: member.parent, mode: member.mode, ...job, status,
     action: status === 'waiting' ? 'Waiting for you' : active ? activity.action ?? 'Starting' : status === 'done' ? 'Finished' : 'Stopped',
     startedAt: member.at, endedAt: active ? null : activity.activeAt ?? member.at, model: activity.model, tokens: activity.tokens, index, color: 0,
   }
@@ -160,7 +160,9 @@ function dress(agents: AgentView[]): void {
 /** The tickets that a comment such as "**Tickets #10 and #19 are merged into …**" is about, with its time. */
 function mergesIn(comments: GitHubState['comments']): Map<number, number> {
   const merged = new Map<number, number>()
-  for (const { text, at } of comments) {
+  for (const { text, at, own } of comments) {
+    // Anyone may comment on a public issue.
+    if (!own) continue
     const subject = /^\W*Tickets?\b([^\n]*?)\b(?:is|are) (?:now )?merged\b/im.exec(text)?.[1] ?? ''
     for (const [, number] of subject.matchAll(/#(\d+)/g)) merged.set(Number(number), Math.min(at, merged.get(Number(number)) ?? Infinity))
   }
@@ -257,7 +259,7 @@ export function buildRun(facts: RunFacts): RunView {
     alerts: alertsOf(),
     branches,
     pullRequest: pr && { number: pr.number, url: pr.url, state: pr.state, checks: pr.checks },
-    comments: (github?.comments ?? []).map(({ at, url, author, html }) => ({ at, url, author, html })).toSorted((a, b) => b.at - a.at),
+    comments: (github?.comments ?? []).map(({ text: _, ...comment }) => comment).toSorted((a, b) => b.at - a.at),
     events: eventsOf(facts, agents, tickets, rounds),
     reviewRounds: rounds.length,
     tokens: [...facts.leads, ...facts.agents].reduce((sum, { activity }) => sum + activity.tokens, 0),

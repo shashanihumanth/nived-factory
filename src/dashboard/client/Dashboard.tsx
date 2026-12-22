@@ -187,9 +187,9 @@ function Comments({ run: { comments, startedAt } }: { run: RunView }) {
     <section>
       <h3>Comments {comments.length > 0 && <span>{comments.length}</span>}</h3>
       <div className="scroll" tabIndex={0} role="group" aria-label="Comments">
-        {comments.map(({ at, url, author, html }) => (
+        {comments.map(({ at, url, author, own, html }) => (
           <Comment key={url} html={html}>
-            <span className="dim">{/written by an ai agent/i.test(html) ? 'Lead' : author}, {at < startedAt ? new Date(at).toLocaleDateString() : <Elapsed from={startedAt} to={at} />}{at >= startedAt && ' in'}</span>
+            <span className="dim">{own && /written by an ai agent/i.test(html) ? 'Lead' : author}, {at < startedAt ? new Date(at).toLocaleDateString() : <Elapsed from={startedAt} to={at} />}{at >= startedAt && ' in'}</span>
             <a href={url} target="_blank" rel="noreferrer">Reply on GitHub</a>
           </Comment>
         ))}

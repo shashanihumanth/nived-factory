@@ -1,5 +1,6 @@
 /** Reads a spec, its tickets and its pull request from GitHub through the user's own `gh`, and the branches and worktrees from git. */
 import { execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { promisify } from 'node:util'
 import type { Check, GitHubState, LocalGit } from './run.ts'
 
@@ -14,6 +15,8 @@ async function gh(cwd: string, args: string[]): Promise<any> {
     return JSON.parse((await run('gh', args, options(cwd))).stdout)
   } catch (error) {
     const { code, stderr } = error as { code?: unknown, stderr?: string }
+    // A missing folder gives the same code as a missing program.
+    if (!existsSync(cwd)) throw new GitHubError(`The folder ${cwd} no longer exists.`)
     if (code === 'ENOENT') throw new GitHubError('GitHub\'s program `gh` is not installed.')
     throw new GitHubError(stderr?.trim().split('\n')[0]?.replace(/^gh: /, '') || 'GitHub did not answer.')
   }
@@ -35,11 +38,11 @@ async function query(cwd: string, { owner, name }: Repository, text: string, num
   return data.repository
 }
 
-// shortcut: 100 tickets and the latest 50 comments, read further pages when a spec outgrows them
+// shortcut: 100 tickets, 100 branches and the latest 50 comments, read further pages when a spec outgrows them
 const SPEC = `query($owner:String!,$name:String!,$spec:Int!,$head:String!){repository(owner:$owner,name:$name){
-  issue(number:$spec){title url state comments(last:50){nodes{createdAt url body bodyHTML author{login}}}
+  issue(number:$spec){title url state comments(last:50){nodes{createdAt url body bodyHTML viewerDidAuthor author{login}}}
     subIssues(first:100){nodes{number title url closedAt labels(first:20){nodes{name}} blockedBy(first:50){nodes{number state}}}}}
-  pullRequests(first:1,headRefName:$head,orderBy:{field:CREATED_AT,direction:DESC}){nodes{number url state isDraft createdAt mergedAt
+  pullRequests(first:10,headRefName:$head,orderBy:{field:CREATED_AT,direction:DESC}){nodes{number url state isDraft isCrossRepository createdAt mergedAt
     history:commits(last:30){nodes{commit{abbreviatedOid url committedDate statusCheckRollup{state}}}}
     latest:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
       ...on CheckRun{name status conclusion detailsUrl} ...on StatusContext{context state targetUrl}}}}}}}}}
@@ -55,7 +58,8 @@ const outcome = (state: string): Check['state'] => PASSED.has(state) ? 'passed' 
 export function toState(repository: Repository, data: any): GitHubState {
   const { issue, pullRequests, refs } = data
   if (issue === null) throw new GitHubError('GitHub has no issue with this number.')
-  const pr = pullRequests.nodes[0]
+  // Anyone can open a pull request from a fork whose branch has the same name.
+  const pr = pullRequests.nodes.find((node: any) => !node.isCrossRepository)
   const contexts: any[] = pr?.latest.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? []
   // A check that ran again is listed twice, the latest last.
   const checks = new Map<string, Check>(contexts.map((check) => {
@@ -71,7 +75,7 @@ export function toState(repository: Repository, data: any): GitHubState {
       blockedBy: ticket.blockedBy.nodes.map((blocker: any) => ({ number: blocker.number, closed: blocker.state === 'CLOSED' })),
     })),
     comments: issue.comments.nodes.map((comment: any) => ({
-      at: Date.parse(comment.createdAt), url: comment.url, author: comment.author?.login ?? 'ghost', html: comment.bodyHTML, text: comment.body,
+      at: Date.parse(comment.createdAt), url: comment.url, author: comment.author?.login ?? 'ghost', own: comment.viewerDidAuthor, html: comment.bodyHTML, text: comment.body,
     })),
     pullRequest: pr === undefined ? null : {
       number: pr.number, url: pr.url, createdAt: Date.parse(pr.createdAt), mergedAt: time(pr.mergedAt),
@@ -104,13 +108,15 @@ export function criteriaOf(markdown: string): TicketDetails['criteria'] {
 }
 
 const TICKET = `query($owner:String!,$name:String!,$ticket:Int!){repository(owner:$owner,name:$name){
-  issue(number:$ticket){body bodyHTML comments(last:30){nodes{body bodyHTML}}}}}`
+  issue(number:$ticket){body bodyHTML comments(last:30){nodes{body bodyHTML viewerDidAuthor}}}}}`
+
+/** The builder's report, under the heading that the delivery rules prescribe. Agents post as the user, so nobody else's counts. */
+export const reportIn = (comments: any[]): any => comments.findLast(comment => comment.viewerDidAuthor && /^## What changed/m.test(comment.body))
 
 export async function readTicket(cwd: string, repository: Repository, ticket: number): Promise<TicketDetails> {
   const { issue } = await query(cwd, repository, TICKET, { ticket })
   if (issue === null) throw new GitHubError('GitHub has no issue with this number.')
-  // The heading that the delivery rules prescribe for a report.
-  const report = issue.comments.nodes.findLast((comment: any) => /^## What changed/m.test(comment.body))
+  const report = reportIn(issue.comments.nodes)
   const verified = report === undefined ? [] : criteriaOf(report.body)
   return { criteria: verified.length > 0 ? verified : criteriaOf(issue.body), report: report?.bodyHTML ?? null, description: issue.bodyHTML }
 }

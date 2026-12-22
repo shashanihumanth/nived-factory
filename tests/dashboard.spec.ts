@@ -3,11 +3,15 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { build } from 'esbuild'
+import { chromium } from 'playwright-core'
 import { describe, fold, initial, type Activity } from '../src/dashboard/activity.ts'
-import { criteriaOf, readGit, toState } from '../src/dashboard/github.ts'
+import { criteriaOf, findRepository, readGit, reportIn, toState } from '../src/dashboard/github.ts'
 import { buildRun, jobOf, type GitHubState, type Member, type RunFacts } from '../src/dashboard/run.ts'
+import { ActivityReader } from '../src/dashboard/watcher.ts'
 
 const events = (...list: [type: string, data: object][]) =>
   list.map(([type, data], i) => ({ type, data, time: i + 1, seq: i }) as unknown as SessionEvent).reduce(fold, initial())
@@ -75,7 +79,7 @@ const facts = (patch: Partial<RunFacts>): RunFacts => ({
   leads: [{ ...agent('lead', 'Lead', 0, { working: true, activeAt: 900_000 }), parent: null }], ...patch,
 })
 const columns = (run: RunFacts) => Object.fromEntries(buildRun(run).tickets.map(({ number, column }) => [number, column]))
-const comment = (text: string, at = 50) => ({ at, url: '', author: 'me', html: '', text })
+const comment = (text: string, at = 50) => ({ at, url: '', author: 'me', own: true, html: '', text })
 
 test('tickets move from blocked to done by what agents, git and comments show', () => {
   const board = { github: github({ tickets: [ticket(1), ticket(2, [1]), ticket(3, [1])] }) }
@@ -186,4 +190,71 @@ test('converts checks, and keeps the latest result of one that ran twice', () =>
   const { pullRequest: pr } = toState({ owner: 'a', name: 'b', url: '' }, { issue, pullRequests: { nodes: [node] }, refs: { nodes: [] } })
   assert.equal(pr!.state, 'draft')
   assert.deepEqual(pr!.checks.map(({ name, state }) => [name, state]), [['test', 'passed'], ['lint', 'running'], ['deploy', 'failed']])
+})
+
+test('believes only what the user\'s own account and repository say', () => {
+  const text = 'Ticket #1 is merged into `spec-5-app`.'
+  const by = (own: boolean) => buildRun(facts({ github: github({ tickets: [ticket(1)], comments: [{ ...comment(text), own }] }) })).tickets[0]!.column
+  assert.equal(by(true), 'done')
+  assert.equal(by(false), 'ready')
+  const report = (viewerDidAuthor: boolean) => ({ viewerDidAuthor, body: '## What changed', bodyHTML: String(viewerDidAuthor) })
+  assert.equal(reportIn([report(true), report(false)])!.bodyHTML, 'true')
+
+  const issue = { title: 'App', url: '', state: 'OPEN', comments: { nodes: [] }, subIssues: { nodes: [] } }
+  const node = { url: 'u', state: 'OPEN', isDraft: true, createdAt: '2026-01-01T00:00:00Z', mergedAt: null, history: { nodes: [] }, latest: { nodes: [] } }
+  const nodes = [{ ...node, number: 10, isCrossRepository: true }, { ...node, number: 9, isCrossRepository: false }]
+  assert.equal(toState({ owner: 'a', name: 'b', url: '' }, { issue, pullRequests: { nodes }, refs: { nodes: [] } }).pullRequest!.number, 9)
+})
+
+test('says so when the folder of a run is gone', async () => {
+  await assert.rejects(findRepository(join(tmpdir(), 'no-such-folder')), /folder .* no longer exists/)
+})
+
+test('reads a closed chat again after it did something', async () => {
+  let runs = 0
+  const reader = new ActivityReader({
+    sessions: new Map(),
+    sessionQuery: { observeSession: async () => ({ data: null, header: { cwd: '/' }, [Symbol.dispose]() {} }) },
+    sessionData: { getState: () => ({ value: activity({ runs: Array.from({ length: runs }, () => ({ spec: 5, at: 1 })) }) }) },
+  } as never, {} as never)
+  const count = async () => (await reader.read('chat')).activity.runs.length
+  assert.equal(await count(), 0)
+  runs = 1
+  assert.equal(await count(), 0)
+  reader.forget('chat')
+  assert.equal(await count(), 1)
+})
+
+test('drops everything but plain formatting from text that GitHub rendered', async () => {
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(new URL('../src/dashboard/client/RichText.tsx', import.meta.url))],
+    bundle: true, write: false, format: 'iife', globalName: 'rich', external: ['react'], jsx: 'transform',
+    // Stands in for React, which comes from dsh: elements become plain data.
+    banner: { js: 'const require = () => ({ Fragment: "", useMemo: make => make(), createElement: (tag, { key, ...props } = {}, ...children) => ({ tag, props, children }) });' },
+  })
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true })
+  try {
+    const html = `<p onclick="x()" style="position:fixed">a <b>b</b></p><script>x()</script><style>*{}</style><iframe src="https://e.example"></iframe>
+      <svg onload="x()"><a href="https://e.example">s</a></svg><img src="x" onerror="x()"><img src="https://e.example/i.png" onerror="x()" alt="i">
+      <a href=" javascript:x()">j</a><a href="https://e.example" target="_self">w</a><form action="https://e.example"><input name="p"><button>go</button>f</form>`
+    const page = await browser.newPage()
+    const tree = await page.evaluate(`${outputFiles[0]!.text};JSON.stringify(rich.RichText({ html: ${JSON.stringify(html).replaceAll('</', '<\\/')} }))`) as string
+    const kept: { tag: string, props: object }[] = []
+    const visit = (node: any) => {
+      if (Array.isArray(node)) node.forEach(visit)
+      else if (node?.tag !== undefined) {
+        if (node.tag !== '') kept.push({ tag: node.tag, props: node.props })
+        visit(node.children)
+      }
+    }
+    visit(JSON.parse(tree))
+    const link = { target: '_blank', rel: 'noreferrer' }
+    assert.deepEqual(kept, [
+      { tag: 'div', props: { className: 'rich' } }, { tag: 'p', props: {} }, { tag: 'b', props: {} },
+      { tag: 'img', props: { src: 'https://e.example/i.png', alt: 'i', loading: 'lazy' } },
+      { tag: 'a', props: link }, { tag: 'a', props: { href: 'https://e.example', ...link } },
+    ])
+  } finally {
+    await browser.close()
+  }
 })

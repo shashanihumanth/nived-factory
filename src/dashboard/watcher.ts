@@ -31,7 +31,6 @@ export class ActivityReader {
   async read(id: string): Promise<{ activity: Activity, cwd: string, live: boolean }> {
     const session = this.ctx.sessions.get(id as SessionId)
     if (session !== undefined) {
-      this.closed.delete(id)
       return { activity: this.projection.stateOf(session), cwd: session.header.cwd ?? '', live: true }
     }
     let known = this.closed.get(id)
@@ -40,6 +39,11 @@ export class ActivityReader {
       this.closed.set(id, known)
     }
     return { ...await known, live: false }
+  }
+
+  /** Call it when a session does something, because what was read of it before is then old. */
+  forget(id: string): void {
+    this.closed.delete(id)
   }
 
   private async load(id: string): Promise<{ activity: Activity, cwd: string }> {
