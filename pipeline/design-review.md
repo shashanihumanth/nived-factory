@@ -16,7 +16,7 @@ A fresh reviewer judges the finished interface from its screenshots. It catches 
    - `ship`: done.
    - `recapture`: fix the screenshots and ask again. This does not count as a round.
    - `fix` or `rebuild`: one worker fixes the listed points and nothing else, repeats the checks, and takes the same screenshots again. Send them to the same reviewer for its verdict pass.
-4. **At most two rounds of fixes.** If the reviewer still does not say `ship`, stop: merge nothing to the default branch, leave a pull request a draft, and show the user what is open, with the screenshots.
-5. Report the outcome in the pull request's `## Review` section: what was found, fixed and left.
+4. **At most two rounds of fixes.** If the reviewer still does not say `ship`, park the change: merge nothing to the default branch, leave a pull request a draft, and show what is open in your report, with the screenshots.
+5. Report the outcome in the pull request's `## Review` section, or in your report when there is no pull request: what was found, fixed and left.
 
 If the reviewer could not see the screenshots, there was no review. Try a model that can open images; if there is none, say so in the `## Review` section and tell the user.

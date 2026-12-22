@@ -95,6 +95,8 @@ test('tickets move from blocked to done by what agents, git and comments show', 
   assert.equal(columns(facts({ ...board, agents: [builder(done(20)), merger({ working: true })] }))[1], 'merging')
   // A merger can finish without a merge.
   assert.equal(columns(facts({ ...board, agents: [builder(done(20)), merger(done(40))], git: { ...merged, merged: [] } }))[1], 'merging')
+  // The lead can merge without a merger.
+  assert.equal(columns(facts({ ...board, agents: [builder(done(20))], git: merged }))[1], 'done')
   // Ticket 2's branch is new and holds no commits, which git also lists as merged.
   const after = facts({ ...board, git: merged, agents: [builder(done(20)), merger(done(40)), agent('ticket-2', 'Implement ticket 2', 45, { working: true })] })
   assert.deepEqual(columns(after), { 1: 'done', 2: 'building', 3: 'ready' })

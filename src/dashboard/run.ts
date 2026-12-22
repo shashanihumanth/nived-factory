@@ -177,9 +177,10 @@ function ticketViews(github: GitHubState, git: LocalGit | null, agents: AgentVie
 
   const mergedAt = new Map<number, number>()
   for (const { number, closedAt } of github.tickets) {
-    const merger = of(number, 'merge').filter(({ status }) => status === 'done').at(-1)
-    // A new branch holds no commits yet, so git alone would call it merged. A finished merger rules that out.
-    const byGit = merger !== undefined && inIntegration.has(number) && !of(number, 'merge').some(active) ? merger.endedAt : null
+    const workers = [...of(number, 'build'), ...of(number, 'merge')]
+    const finished = workers.filter(({ status }) => status === 'done').at(-1)
+    // A new branch holds no commits yet, so git alone would call it merged. A finished worker rules that out.
+    const byGit = finished !== undefined && inIntegration.has(number) && !workers.some(active) ? finished.endedAt : null
     const at = commented.get(number) ?? byGit ?? closedAt
     if (at !== null) mergedAt.set(number, at)
   }

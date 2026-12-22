@@ -40,10 +40,14 @@ function loadSkillRules(): Map<string, string> {
 
 export function apply(ctx: Context): void {
   const skillRules = loadSkillRules()
+  const safety = withPaths(read('safety.md'))
+  const delivery = `${withPaths(read('delivery.md'))}\n\n${safety}`
   ctx.systemPrompt.section({
     name,
     order: ctx.systemPrompt.getSectionOrder('TOOL_SUBAGENT') + 1,
-    text: withPaths(read('delivery.md')),
+    // Subagents work from the brief they are given, and leave merging to the agent that started them.
+    text: ({ session }) => (session?.header.delegationDepth ?? 0) > 0 ? safety : delivery,
+    interpolate: false,
   })
 
   // Prepended so that the rules come after the skill the user invoked and win where the two differ.

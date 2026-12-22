@@ -93,7 +93,7 @@ jobs:
       - name: Check that Factory's settings still match Standard's rows
         run: |
           standard=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml
-          for row in tool-bash tool-skill tool-subagent tool-subagent-fork; do grep -q "id: $row$" "$standard"; done
+          for row in tool-bash tool-skill tool-subagent tool-subagent-fork tool-ask-user; do grep -q "id: $row$" "$standard"; done
       - name: Check that dsh still has every color token the theme sets
         run: |
           styles=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-theme/lib/client.js

@@ -72,13 +72,15 @@ Factory sessions have two sets of skills, packaged exactly as their authors publ
 - [Matt Pocock's skills](https://github.com/mattpocock/skills), all 27 from Engineering and Productivity. Run `/setup-matt-pocock-skills` once in each repository before you use the engineering ones. `/ask-matt` tells you which skill fits your situation.
 - [Impeccable](https://github.com/pbakaus/impeccable), for designing and improving user interfaces. Run `/impeccable init` once in each project, then `/impeccable shape` to choose its look. See [Design](#design).
 
-You can start any skill by typing `/` and its name. The agent also starts these 12 by itself when they fit the task:
+You can start any skill by typing `/` and its name. The agent also starts these 8 by itself when they fit the task:
 
-`code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grilling`, `impeccable`, `pr`, `prototype`, `research`, `tdd`, `wizard`, `writing-for-agents`
+`codebase-design`, `diagnosing-bugs`, `domain-modeling`, `impeccable`, `prototype`, `research`, `wizard`, `writing-for-agents`
 
-dsh lists the skills to the agent once and leaves the choice to it, so an agent can skip one. Factory therefore adds a short reminder to each of your messages. It makes skipping rare, not impossible: if it happens, name the skill.
+It uses `tdd`, `code-review`, `pr` and `grilling` only when you ask for them, or when a command you typed calls them. Factory's own [delivery rules](#delivery) cover testing, review and pull requests without any skill.
 
-Factory also changes two settings for these skills, unless you have set them in Standard. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
+dsh lists the skills to the agent once and leaves the choice to it, so an agent can skip one. Factory therefore adds a short reminder to each of your messages, which also names the first delivery step. It makes skipping rare, not impossible: if it happens, name the skill.
+
+Factory also changes three settings, unless you have set them in Standard. Questions from the agent stop waiting after two minutes, so that work goes on while you are away; you can still answer later. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
 
 Impeccable uses its own program for checks. When dsh starts, Factory downloads it once (30 MB, from Impeccable's GitHub releases, checksum verified) to `~/.impeccable`. Without it the skill still works, with fewer checks. This needs `sh`, so it does not happen on Windows without one. Factory turns off its update notice, because that command would add the skill to every dsh mode.
 
@@ -92,11 +94,11 @@ Left alone, agents give most projects the same look. In Factory you choose it, b
 2. `/impeccable shape` asks what the interface must do, then opens a page with sketches of different directions. Pick one, ask for others, or say what to change. Factory saves the sketch and a short brief in the repository.
 3. `/to-spec` and `/to-tickets` point to your choice. The first interface ticket builds it and writes `DESIGN.md`; the others wait for it and follow it.
 
-Agents do not suggest colours or typefaces anywhere else, and answering "yes to all" during planning settles no look. If a spec needs a look and you have not chosen one, `/implement-spec` stops and tells you. For a project that already has an interface, run `/impeccable document` to record its look.
+Agents do not suggest colours or typefaces anywhere else, and answering "yes to all" during planning settles no look. To leave the look to the agent, say so, for example "in your own taste". If a spec needs a look and you have not chosen one, `/implement-spec` stops and tells you. For a project that already has an interface, run `/impeccable document` to record its look.
 
 While agents build, Impeccable checks each web interface file they edit, and all of them again before a turn ends. The checks run under the same file limits as the agent's commands, only advise, and work only in Factory sessions. To turn it off for a project, run `/impeccable hooks off`.
 
-A separate agent then reviews screenshots of the result: after the first interface ticket and at the end of `/implement-spec`, and before the pull request of `/implement`. If problems remain after two rounds of fixes, Factory stops and asks you. The review needs a model that can open images.
+A separate agent then reviews screenshots of the result: after the first interface ticket and at the end of `/implement-spec`, and before the pull request of `/implement`. If problems remain after two rounds of fixes, Factory leaves the work unmerged and tells you. The review needs a model that can open images.
 
 ## Screenshots
 
@@ -114,17 +116,29 @@ dsh's sandbox lets commands write only to the workspace. Most package managers k
 
 Your own tool folders, such as `~/.cargo` and `~/.npm`, stay closed to agents. The first build therefore downloads its packages again. Agents do not see your Docker logins, so they can pull only public images. If you reach Docker through a context instead of the default address, set `DOCKER_HOST` before you start dsh. Docker plugins such as Compose must be installed for the whole system, not in `~/.docker/cli-plugins`. A personal `~/.gradle/gradle.properties` is not used, browsers that you installed for Playwright are not found until the agent installs them again, and Gradle runs without its background process, so that agents can build at the same time.
 
-All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages. If a project needs one that is missing, the agent stops and tells you what to install. This does not apply on Windows.
+All Factory projects share this folder, so treat what is in it like the code an agent writes: do not run programs from it outside dsh. You can delete it at any time when no agent is working. Factory does not install languages. If a project needs one that is missing, the agent leaves that part and tells you what to install. This does not apply on Windows.
 
 ## Delivery
 
-Factory agents take every change from a worktree to a merged pull request, whether or not you use a skill. They do not ask before merging, so CI and the review are what protects your default branch. Tell the agent if you want something else for a task.
+Factory takes every change from a worktree through tests and a review to your default branch, whether or not you use a skill. On GitHub that is a pull request, merged when CI is green. In a project without a remote repository it is a local squash merge after the same checks. The agent does not ask before merging, so CI and the review are what protects your default branch. Tell it if you want something else for a task.
+
+### Plan, say "go", and leave
+
+1. **Plan.** Type `/grill-me` to be questioned about the idea. Without it, the agent starts small, clear work at once, and shows a one-page plan for anything bigger.
+2. **"go".** The agent saves the plan and turns it into a dsh goal, which keeps it working until the plan is done. From then on it decides everything that can be undone.
+3. **Come back** to a short report: what works, what it decided for you, and what it parked because it needs you.
+
+Four things always need your yes: deleting data that the work did not create, spending money, changing the settings of a repository or an account, and publishing anything secret. While the goal runs, Factory also refuses every approval prompt for you, so nothing leaves dsh's sandbox. Prompts come back when the goal ends or you pause it.
+
+Your computer must stay awake. If dsh restarts, send a message such as "continue" to resume the goal.
+
+### Commands
 
 | You run | What happens |
 |---|---|
 | A planning skill: `/setup-matt-pocock-skills`, `/grill-me`, `/grill-with-docs`, `/to-spec`, `/to-tickets`, `/triage`, `/wayfinder`, `/improve-codebase-architecture` | The agent finishes the skill, merges any glossary or decision documents, names the next command, and waits. |
-| `/implement`, or no skill | Worktree, build, local checks, `code-review`, a [design review](#design) for interface work, pull request, green CI, squash merge, cleanup. |
-| `/implement-spec` | One worker for each ticket, one integration branch and one draft pull request. CI must be green after each ticket is merged. The interface and the whole branch are reviewed at the end, then merged with a merge commit. |
+| `/implement`, or no skill | Worktree, build, local checks, a review by a fresh agent, a [design review](#design) for interface work, pull request, green CI, squash merge, cleanup, report. |
+| `/implement-spec` | One worker for each ticket, one integration branch and one draft pull request. Finished tickets are merged together, and nothing else is merged while CI is red. The interface and the whole branch are reviewed at the end, then merged with a merge commit. |
 
 With GitHub issues, Factory also adds:
 
@@ -134,7 +148,7 @@ With GitHub issues, Factory also adds:
 
 Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
 
-These are instructions that the agent follows, not locks. For real locks, let `/setup-matt-pocock-skills` protect the repository: GitHub then refuses a merge without green CI, scans for secrets and vulnerable dependencies, and accepts private vulnerability reports. This is free for public repositories. Private ones on a free plan only get the dependency alerts.
+Apart from the refused approval prompts, these are instructions that the agent follows, not locks. For real locks, let `/setup-matt-pocock-skills` protect the repository: GitHub then refuses a merge without green CI, scans for secrets and vulnerable dependencies, and accepts private vulnerability reports. This is free for public repositories. Private ones on a free plan only get the dependency alerts.
 
 ## Web search
 
@@ -194,7 +208,7 @@ Restart dsh after a build to load the new code.
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
 | `src/` | One module for each component. `src/dashboard/client/` runs in the browser, and `scripts/build-client.mjs` packs it |
-| `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
+| `pipeline/` | The delivery rules: `delivery.md` and `safety.md` for every session (subagents get only `safety.md`), `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `brand/` | The logo and name shown in the sidebar and browser tab, and the font of the greeting |
