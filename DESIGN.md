@@ -83,13 +83,14 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 ## While an agent works
 
-- **Character:** the logo's body, squinting and pushing, with sweat flying off both sides. It takes the place of dsh's whale tail at the end of a chat, at 20px, and grows with the text size in Settings. The row keeps its height.
-- **Color:** the body is `accent`. The sweat is the blue `#4f83cc` of the dashboard's characters, because coral drops would look like part of the body.
-- **Words:** a short, funny line about factory work or code, then the running time: "Sweating binaries for 3s ···". Each reply starts with a random line and changes it about every 20 seconds. A line is two to four words, starts with an "-ing" verb, and never sounds like an error or a real status.
-- **Motion:** ten small steps a second. It stays still for people who ask their system for less motion or high contrast; the words stay.
-- Screen readers hear "Working" once. Languages other than English keep dsh's text beside our character.
+- **Character:** the logo's body, acting out the line beside it: it hammers a semicolon, welds brackets or feeds a hamster. It takes the place of dsh's whale tail at the end of a chat, at 30 by 20px, and grows with the text size in Settings. The row keeps its height.
+- **Scenes:** the character stands on the left, with one prop on the right and room for nothing else. Its eyes show the mood: open, squinting, happy, sleepy, stern, or behind a welding mask. A prop must be clear at real size, in light and dark.
+- **Color:** the body is `accent`. Props use only the gray `#8a8a8a`, the blue `#4f83cc` and the amber `#d19a2a`, which show on both backgrounds, with white and `#3d3d3d` for details on top of them.
+- **Words:** a short, funny line about factory work or code, then the running time: "Sweating binaries for 3s ···". Each reply starts with a random line and changes it, with its scene, about every 20 seconds. A line is two to four words, starts with an "-ing" verb, and never sounds like an error or a real status.
+- **Motion:** ten small steps a second, never smooth, because a scene can run for hours. For people who ask their system for less motion or high contrast, each line has a still picture of its scene instead.
+- Screen readers hear "Working" once. Languages other than English keep dsh's text beside the sweating character.
 
-`src/running.ts` holds it, and the character is `brand/working.svg`.
+`src/running.ts` holds it, and `src/running-scenes.ts` the lines and their scenes. To add a line, add its scene there.
 
 ## Dashboard
 

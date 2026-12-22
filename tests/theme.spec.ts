@@ -105,7 +105,7 @@ test('adds its styles to the page only while it is on', async () => {
 })
 
 test('the logo uses the accent color', () => {
-  for (const file of ['../brand/logo.svg', '../brand/working.svg', '../docs/logo.svg']) {
+  for (const file of ['../brand/logo.svg', '../src/running-scenes.ts', '../docs/logo.svg']) {
     assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').includes(`fill="${colors.accent[0]}"`), file)
   }
 })

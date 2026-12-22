@@ -1,14 +1,11 @@
 /** Shows the Nived Factory logo and name in dsh's sidebar and browser tab. The artwork is in `brand/`. */
 import { readFileSync } from 'node:fs'
 
-export const artwork = (file: string) => readFileSync(new URL(`../brand/${file}`, import.meta.url), 'utf8')
+const artwork = (file: string) => readFileSync(new URL(`../brand/${file}`, import.meta.url), 'utf8')
 export const dataUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
-/** The same drawing without its movement. */
-export const still = (svg: string) => svg.replace(/<style>.*<\/style>/s, '')
-
 const logo = artwork('logo.svg')
 /** For the browser tab, where browsers draw one frame anyway, and for people who ask for less motion. */
-const stillLogo = still(logo)
+const stillLogo = logo.replace(/<style>.*<\/style>/s, '')
 
 /** dsh's own drawings, found by their view box because its class names change with every build. */
 const LOGO = 'svg[viewBox="0 0 23.16 17.04"]'

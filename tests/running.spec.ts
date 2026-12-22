@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core'
-import { css, lines, script } from '../src/running.ts'
+import { picture, scenes } from '../src/running-scenes.ts'
+import { css, script } from '../src/running.ts'
+
+const lines = Object.keys(scenes)
 
 let browser: Browser
 before(async () => { browser = await chromium.launch({ channel: 'chrome' }) })
@@ -51,6 +54,36 @@ test('shows one of our lines with the running time, and changes it after a while
   await page.close()
 })
 
+/** The picture drawn now. */
+const drawn = (page: Page) => page.locator('#icon').evaluate(icon => decodeURIComponent(getComputedStyle(icon).backgroundImage))
+
+test('the character acts out the line beside it', async () => {
+  const page = await open()
+  const seen = new Set<string>()
+  for (let round = 0; round < 200 && seen.size < lines.length; round++) {
+    const line = (await tick(page, 2))[0]!.replace(/ for 2s ···$/, '')
+    assert.equal(await drawn(page), `url("data:image/svg+xml,${picture(...scenes[line]!)}")`, line)
+    seen.add(line)
+    await page.clock.fastForward(21_000)
+  }
+  assert.equal(seen.size, lines.length)
+  await page.close()
+})
+
+test('every scene is a valid picture that moves in steps', async () => {
+  const page = await browser.newPage()
+  for (const [line, scene] of Object.entries(scenes)) {
+    assert.ok(await page.evaluate(svg => new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror') === null, picture(...scene)), line)
+    // A smooth movement draws sixty times a second.
+    const smooth = await page.evaluate(({ svg }) => {
+      document.body.innerHTML = svg
+      return document.getAnimations().filter(animation => (animation.effect as KeyframeEffect).getKeyframes().slice(0, -1).some(frame => !frame.easing.startsWith('steps'))).length
+    }, { svg: picture(...scene) })
+    assert.equal(smooth, 0, line)
+  }
+  await page.close()
+})
+
 test('screen readers get a plain status', async () => {
   const page = await open()
   assert.equal(await page.locator('[role=status]').textContent(), 'Working')
@@ -70,8 +103,8 @@ test('our character replaces the whale, and moves only for people who allow it',
   for (const [options, moves] of [[{}, true], [{ reducedMotion: 'reduce' }, false], [{ forcedColors: 'active' }, false]] as const) {
     const page = await open(undefined, options)
     assert.equal(await page.locator('#icon svg').isVisible(), false)
-    const image = await page.locator('#icon').evaluate(icon => decodeURIComponent(getComputedStyle(icon).backgroundImage))
-    assert.match(image, /at work/)
+    const image = await drawn(page)
+    assert.match(image, /<svg/)
     assert.equal(image.includes('@keyframes'), moves)
     await page.close()
   }

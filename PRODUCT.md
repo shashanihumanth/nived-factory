@@ -27,7 +27,7 @@ One plugin covers the whole path: planning, building, review and a merged pull r
 ## Capabilities and Constraints
 
 - Five components: the Factory preset (28 skills, delivery rules, screenshots, build tools and design checks), Web search through the user's own SearXNG, Web fetch, the Factory theme, and the Dashboard, a live view of an `/implement-spec` run.
-- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the greeting and the character ripple on the new session page, the character and funny line shown while an agent works, and the texts, icons and preview image in **Plugins**. The Dashboard tab is the plugin's only screen of its own.
+- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the greeting and the character ripple on the new session page, the character that acts out a funny line while an agent works, and the texts, icons and preview image in **Plugins**. The Dashboard tab is the plugin's only screen of its own.
 - The dashboard only shows a run. It observes agents, git and GitHub; agents never report to it, and it gives no time estimates.
 - Never edit dsh's own files. Change it only through what plugins may do.
 - dsh's own presets stay unchanged. Skills appear only in Factory sessions.
