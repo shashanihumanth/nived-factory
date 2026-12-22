@@ -6,7 +6,7 @@
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
 
-The project is at an early stage. It currently has four components:
+The project is at an early stage. It currently has five components:
 
 | Component | What it adds |
 |---|---|
@@ -14,6 +14,7 @@ The project is at an early stage. It currently has four components:
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 | Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, and a greeting by name and a character ripple on the new session page |
+| Dashboard | A live tab for `/implement-spec` runs: the tickets on a board, the agents, GitHub and the spec's comments |
 
 ## Requirements
 
@@ -153,6 +154,20 @@ dsh's built-in fetch keeps only the first 100,000 characters of a page's HTML, a
 
 This component recolors dsh's light and dark modes, so **Settings → Appearance** works as before. dsh's fonts do not change, and neither do the colors of syntax highlighting, charts and file icons. It also puts the Nived Factory logo and name in the sidebar and the browser tab, shows **New Session** as a normal sidebar row, and moves the buttons under a message closer together. The new session page asks "What's up next?" with your first name, in place of dsh's logo, headline and preview badge. The name comes from your DeepSeek account, or from your computer when you are not signed in. After you sign in or out, reload the page to see the other name. A click on a blank part of that page sends out a ring of characters, like a drop falling in water, instead of dsh's whale. To get dsh's own look back, switch the component off and reload the page. The colors are listed in [`DESIGN.md`](DESIGN.md).
 
+## Dashboard
+
+When you run `/implement-spec`, a **Dashboard** tab appears beside **Trajectory** in that chat. It stays there afterwards as a record. Other chats do not get it.
+
+- **Board:** each ticket moves through Blocked, Ready, Building, Merging and Done. Done means merged into the spec's branch. Point at a ticket to see which tickets it waits for and which wait for it. Click it for its acceptance criteria, agents, report and screenshots.
+- **Agents:** what each one does now, for how long, with which model and how many tokens. Click one to open its chat.
+- **GitHub:** the pull request, CI, review rounds, branches and worktrees, and what is already cleaned up.
+- **Comments and activity:** the spec's latest comments, and the milestones of the run.
+- **A banner** when the run needs you: an approval or a question is waiting, the lead has stopped, or CI failed.
+
+The tab only shows things. To steer the run, write in the chat; to answer a comment, follow its link to GitHub. If you continue a run in a new chat, both chats show the whole run.
+
+The dashboard sees what agents do through dsh and git at once, and asks GitHub about every 15 seconds while the tab is open, through your own `gh`. The agents do not report to it, and it costs no tokens. Without GitHub it shows the agents, branches and worktrees, but no board. It reads up to 100 tickets and the latest 50 comments of a spec.
+
 ## Choosing another provider
 
 To use another provider for search or fetch, or after you switch one of these components off, choose one in **Plugins → Web search and fetch**.
@@ -170,14 +185,14 @@ Restart dsh after a build to load the new code.
 | Path | Contents |
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
-| `src/` | One module for each component |
+| `src/` | One module for each component. `src/dashboard/client/` runs in the browser, and `scripts/build-client.mjs` packs it |
 | `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `brand/` | The logo and name shown in the sidebar and browser tab, and the font of the greeting |
 | `docs/` | The plugin page's detail document, and the smooth logo for this page |
 | `PRODUCT.md` | What the plugin is, who it is for, and what future work must keep |
-| `DESIGN.md` | The theme's colors and the rules for interface work |
+| `DESIGN.md` | The theme's colors, the look of the dashboard, and the rules for interface work |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 

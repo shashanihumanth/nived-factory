@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { test } from 'node:test'
+import type { SessionEvent } from '@deepseek-ai/dsh-session'
+import { describe, fold, initial, type Activity } from '../src/dashboard/activity.ts'
+import { criteriaOf, readGit, toState } from '../src/dashboard/github.ts'
+import { buildRun, jobOf, type GitHubState, type Member, type RunFacts } from '../src/dashboard/run.ts'
+
+const events = (...list: [type: string, data: object][]) =>
+  list.map(([type, data], i) => ({ type, data, time: i + 1, seq: i }) as unknown as SessionEvent).reduce(fold, initial())
+const user = (text: string): [string, object] => ['user/message', { source: { kind: 'user' }, content: [{ type: 'text', text }] }]
+const skill: [string, object] = ['user/message', { source: { kind: 'skill-invocation', name: 'implement-spec' }, content: [] }]
+const bash = (command: string): [string, object] => ['tool/call', { callId: 'c', name: 'bash', arguments: JSON.stringify({ command }) }]
+
+test('a run gets its spec from the prompt, or from the first issue or branch the lead opens', () => {
+  for (const prompt of ['start /implement-spec on issue #5.', '/implement-spec 5', 'https://github.com/a/b/issues/5', '/implement-spec issue 5']) {
+    assert.deepEqual(events(user(prompt), skill).runs, [{ spec: 5, at: 2 }], prompt)
+  }
+  assert.equal(events(user('you can run /implement-spec'), skill, bash('gh issue view 5 --json title')).runs[0]!.spec, 5)
+  const branch = events(user('go'), skill, ['plugin:worktree/created', { path: '/w/spec-7-app', branch: 'spec-7-app' }])
+  assert.equal(branch.runs[0]!.spec, 7)
+  assert.deepEqual(events(user('fix #5')).runs, [])
+})
+
+test('an agent waits for exactly as long as its approval or question is open', () => {
+  const asked: [string, object] = ['approval/asked', { id: 'a', toolName: 'bash', reason: 'needs Chrome' }]
+  assert.deepEqual(events(asked).waiting, { kind: 'approval', id: 'a', reason: 'needs Chrome' })
+  assert.equal(events(asked, ['approval/decided', { id: 'other' }]).waiting?.id, 'a')
+  assert.equal(events(asked, ['approval/decided', { id: 'a' }]).waiting, null)
+  const question: [string, object] = ['tool/call', { callId: 'q', name: 'ask_user_question', arguments: '{}' }]
+  assert.equal(events(question).waiting?.kind, 'question')
+  assert.equal(events(question, ['tool/result', { message: { toolCallId: 'q' } }]).waiting, null)
+})
+
+test('tool calls become short descriptions, also with broken arguments', () => {
+  assert.equal(describe('edit', '{"file_path":"/a/b/app.ts"}'), 'Editing app.ts')
+  assert.equal(describe('bash', '{"command":"git add . && git push origin x"}'), 'Git: push')
+  assert.equal(describe('bash', '{"command":"cargo test"}'), 'Running tests')
+  assert.equal(describe('read', '{"file_pa'), 'Reading a file')
+})
+
+test('names and labels tell what an agent does', () => {
+  const cases: [name: string, label: string, role: string, ticket: number | null, title: string][] = [
+    ['ticket-9-worker', 'Implement ticket 9 due dates', 'build', 9, 'Builder of #9'],
+    ['ticket-7-retry', 'Retry ticket 7 implementation', 'build', 7, 'Builder of #7'],
+    ['merger-8', 'Merge ticket 8 into integration', 'merge', 8, 'Merger of #8'],
+    ['merger-fix-1', 'Merge review fixes into integration', 'merge', null, 'Merger of fixes'],
+    ['fix-review-2', 'Fix code review round 2 findings', 'fix', null, 'Fixer, round 2'],
+    ['fix-18-docs', 'Update repository protection docs', 'fix', 18, 'Fixer of #18'],
+    ['design-review-8', 'Design review ticket 8 interface', 'design', 8, 'Design reviewer'],
+    ['review-round-2-standards', 'Review round 2 fix standards', 'review', null, 'Standards reviewer'],
+    ['explorer', 'Explore the code', 'other', null, 'Explore the code'],
+  ]
+  for (const [name, label, role, ticket, title] of cases) assert.deepEqual(jobOf(name, label, []), { role, ticket, title }, name)
+  assert.equal(jobOf('worker', 'Build it', ['ticket-4-login']).ticket, 4)
+})
+
+const activity = (patch: Partial<Activity>): Activity => ({ ...initial(), startedAt: 1, activeAt: 1, ...patch })
+const agent = (id: string, label: string, at: number, patch: Partial<Activity>, live = true): Member =>
+  ({ id, parent: 'lead', name: id, label, mode: 'continuable', at, live, activity: activity(patch) })
+const done = (activeAt: number) => ({ ended: 'completed', activeAt })
+const ticket = (number: number, blockers: number[] = [], closedAt: number | null = null) => ({
+  number, title: `Ticket ${number}`, url: `https://github.com/a/b/issues/${number}`, labels: ['backend'], closedAt,
+  blockedBy: blockers.map(blocker => ({ number: blocker, closed: false })),
+})
+const github = (patch: Partial<GitHubState>): GitHubState => ({
+  repository: { name: 'a/b', url: 'https://github.com/a/b' }, spec: { title: 'App', url: '', closed: false },
+  tickets: [], comments: [], pullRequest: null, branches: [], ...patch,
+})
+const facts = (patch: Partial<RunFacts>): RunFacts => ({
+  spec: 5, agents: [], github: null, git: null, problem: null, now: 1_000_000,
+  leads: [{ ...agent('lead', 'Lead', 0, { working: true, activeAt: 900_000 }), parent: null }], ...patch,
+})
+const columns = (run: RunFacts) => Object.fromEntries(buildRun(run).tickets.map(({ number, column }) => [number, column]))
+const comment = (text: string, at = 50) => ({ at, url: '', author: 'me', html: '', text })
+
+test('tickets move from blocked to done by what agents, git and comments show', () => {
+  const board = { github: github({ tickets: [ticket(1), ticket(2, [1]), ticket(3, [1])] }) }
+  const builder = (patch: Partial<Activity>) => agent('ticket-1', 'Implement ticket 1', 10, patch)
+  const merger = (patch: Partial<Activity>) => agent('merger-1', 'Merge ticket 1', 30, patch)
+  const merged = { worktrees: [], branches: [], merged: ['ticket-1-a', 'ticket-2-b'] }
+
+  assert.deepEqual(columns(facts(board)), { 1: 'ready', 2: 'blocked', 3: 'blocked' })
+  assert.equal(columns(facts({ ...board, agents: [builder({ working: true })] }))[1], 'building')
+  assert.equal(columns(facts({ ...board, agents: [builder({ ended: 'aborted' })] }))[1], 'building')
+  assert.equal(columns(facts({ ...board, agents: [builder(done(20))] }))[1], 'merging')
+  assert.equal(columns(facts({ ...board, agents: [builder(done(20)), merger({ working: true })] }))[1], 'merging')
+  // A merger can finish without a merge.
+  assert.equal(columns(facts({ ...board, agents: [builder(done(20)), merger(done(40))], git: { ...merged, merged: [] } }))[1], 'merging')
+  // Ticket 2's branch is new and holds no commits, which git also lists as merged.
+  const after = facts({ ...board, git: merged, agents: [builder(done(20)), merger(done(40)), agent('ticket-2', 'Implement ticket 2', 45, { working: true })] })
+  assert.deepEqual(columns(after), { 1: 'done', 2: 'building', 3: 'ready' })
+})
+
+test('spec comments and closed issues count as merged', () => {
+  const comments = [comment('> *Written by an AI agent.*\n\n**Tickets #1 and #2 are merged into `spec-5-app`.** Next is #3.')]
+  const { tickets } = buildRun(facts({ github: github({ tickets: [ticket(1), ticket(2), ticket(3), ticket(4, [], 70)], comments }) }))
+  assert.deepEqual(tickets.map(({ column, mergedAt }) => [column, mergedAt]), [['done', 50], ['done', 50], ['ready', null], ['done', 70]])
+})
+
+test('a builder that finds its ticket blocked puts it back', () => {
+  const run = facts({ github: github({ tickets: [ticket(1), ticket(2, [1])] }), agents: [agent('ticket-2', 'Implement ticket 2', 10, done(20))] })
+  const [, second] = buildRun(run).tickets
+  assert.deepEqual([second!.column, second!.tries, second!.startedAt], ['blocked', 0, null])
+})
+
+test('agents that work at the same time never share a color', () => {
+  const agents = Array.from({ length: 30 }, (_, i) => agent(`a${i}`, `Agent ${i}`, i, i % 3 === 0 ? { working: true } : done(i + 1)))
+  const active = buildRun(facts({ agents })).agents.filter(({ status }) => status === 'working')
+  assert.equal(new Set(active.map(({ color }) => color)).size, active.length)
+})
+
+test('alerts name what needs the user, and stay quiet otherwise', () => {
+  const titles = (patch: Partial<RunFacts>) => buildRun(facts({ github: github({}), ...patch })).alerts.map(({ title }) => title)
+  const lead = (patch: Partial<Activity>, live = true) => [{ ...agent('lead', 'Lead', 0, patch, live), parent: null }]
+  assert.deepEqual(titles({}), [])
+  assert.deepEqual(titles({ leads: lead(done(5)) }), ['The lead has stopped.'])
+  assert.deepEqual(titles({ leads: lead(done(999_000)) }), [], 'between two turns')
+  assert.deepEqual(titles({ leads: lead(done(5)), agents: [agent('x', 'Implement ticket 1', 1, { working: true })] }), [])
+  assert.deepEqual(titles({ leads: lead(done(5), false), github: null }), [], 'an old run without GitHub')
+  assert.deepEqual(titles({ leads: lead({ working: true, waiting: { kind: 'approval', id: 'a', reason: '' } }) }), ['The lead needs your approval.'])
+  // A run that dsh lost in a restart is not waiting for anything.
+  assert.deepEqual(titles({ leads: lead({ working: true, waiting: { kind: 'approval', id: 'a', reason: '' } }, false) }), ['The lead has stopped.'])
+})
+
+const pullRequest = (patch: object) => ({ number: 9, url: 'u', state: 'draft' as const, createdAt: 60, mergedAt: null, checks: [], commits: [], ...patch })
+
+test('the phase follows the tickets, the reviews and the pull request', () => {
+  const now = (patch: Partial<RunFacts>) => buildRun(facts(patch)).phases.find(({ state }) => state === 'now')?.name
+  const built = [comment('Ticket #1 is merged')]
+  const reviewer = agent('review-spec', 'Review spec', 60, done(70))
+  assert.equal(now({ github: github({ tickets: [ticket(1)] }) }), 'Setup')
+  assert.equal(now({ github: github({ tickets: [ticket(1)] }), agents: [agent('ticket-1', 'Implement ticket 1', 1, { working: true })] }), 'Tickets')
+  assert.equal(now({ github: github({ tickets: [ticket(1)], comments: built }) }), 'Code review')
+  assert.equal(now({ github: github({ tickets: [{ ...ticket(1), labels: ['frontend'] }], comments: built }) }), 'Design review')
+  const checks = [{ name: 'test', state: 'running' as const, url: null }]
+  assert.equal(now({ github: github({ tickets: [ticket(1)], comments: built, pullRequest: pullRequest({ state: 'ready', checks }) }), agents: [reviewer] }), 'CI')
+  assert.equal(now({ github: github({ tickets: [ticket(1)], comments: built, pullRequest: pullRequest({ state: 'ready' }) }), agents: [reviewer] }), 'Merge')
+  const merged = { github: github({ tickets: [ticket(1)], comments: built, pullRequest: pullRequest({ state: 'merged', mergedAt: 90 }) }) }
+  const tree = { worktrees: [{ path: '/w/1', branch: 'ticket-1-a', at: 1 }] }
+  const git = { worktrees: [{ path: '/w/1', branch: 'ticket-1-a' }], branches: ['ticket-1-a'], merged: [] }
+  assert.equal(now({ ...merged, agents: [agent('ticket-1', 'Implement ticket 1', 1, { ...done(2), ...tree })], git }), 'Clean up')
+  assert.equal(now({ ...merged, agents: [agent('ticket-1', 'Implement ticket 1', 1, { ...done(2), ...tree })], git: { ...git, worktrees: [], branches: [] } }), undefined)
+})
+
+test('reads the worktrees and merged branches of a real repository', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'dashboard-'))
+  try {
+    const git = (...args: string[]) => execFileSync('git', ['-C', folder, '-c', 'user.name=a', '-c', 'user.email=a@example.com', ...args], { stdio: 'pipe' })
+    git('init', '-b', 'main')
+    git('commit', '--allow-empty', '-m', 'start')
+    git('worktree', 'add', '-b', 'spec-5-app', join(folder, 'spec'))
+    git('worktree', 'add', '--detach', join(folder, 'detached'))
+    git('branch', 'ticket-1-a')
+    git('checkout', '-b', 'ticket-2-b')
+    git('commit', '--allow-empty', '-m', 'more')
+    const state = await readGit(folder, branch => branch.startsWith('spec-5-'))
+    assert.deepEqual(state!.worktrees.map(({ path, branch }) => [basename(path), branch]), [[basename(folder), 'ticket-2-b'], ['spec', 'spec-5-app']])
+    assert.deepEqual(state!.merged, ['main', 'spec-5-app', 'ticket-1-a'])
+    assert.equal(await readGit(join(folder, 'missing'), () => true), null)
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
+})
+
+test('reads acceptance criteria only from their section', () => {
+  const report = '## What changed\n- [x] not this\n\n## Acceptance criteria\n- [x] **One** works\n- [ ] Two `works`\n\n## Tests\n- [x] nor this'
+  assert.deepEqual(criteriaOf(report), [{ done: true, text: 'One works' }, { done: false, text: 'Two works' }])
+  assert.deepEqual(criteriaOf('## Acceptance criteria\n\n- [ ] Last'), [{ done: false, text: 'Last' }])
+  assert.deepEqual(criteriaOf('nothing'), [])
+})
+
+test('converts checks, and keeps the latest result of one that ran twice', () => {
+  const contexts = [
+    { name: 'test', status: 'COMPLETED', conclusion: 'FAILURE', detailsUrl: 'a' }, { name: 'test', status: 'COMPLETED', conclusion: 'SUCCESS', detailsUrl: 'b' },
+    { name: 'lint', status: 'IN_PROGRESS', conclusion: null, detailsUrl: null }, { context: 'deploy', state: 'ERROR', targetUrl: null },
+  ]
+  const node = {
+    number: 9, url: 'u', state: 'OPEN', isDraft: true, createdAt: '2026-01-01T00:00:00Z', mergedAt: null, history: { nodes: [] },
+    latest: { nodes: [{ commit: { statusCheckRollup: { contexts: { nodes: contexts } } } }] },
+  }
+  const issue = { title: 'App', url: '', state: 'OPEN', comments: { nodes: [] }, subIssues: { nodes: [] } }
+  const { pullRequest: pr } = toState({ owner: 'a', name: 'b', url: '' }, { issue, pullRequests: { nodes: [node] }, refs: { nodes: [] } })
+  assert.equal(pr!.state, 'draft')
+  assert.deepEqual(pr!.checks.map(({ name, state }) => [name, state]), [['test', 'passed'], ['lint', 'running'], ['deploy', 'failed']])
+})

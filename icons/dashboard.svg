@@ -1,0 +1,7 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#nived-factory-dashboard-card)" fill-opacity="0.85" />
+  <path d="M12.5 12.5v11M18 12.5v5.5M23.5 12.5v8" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="nived-factory-dashboard-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#B7A6F2" /><stop offset="1" stop-color="#6A54C4" /></linearGradient>
+  </defs>
+</svg>

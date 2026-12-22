@@ -7,6 +7,8 @@
       name: nived-factory/web-fetch
     - id: nived-factory-theme
       name: nived-factory/theme
+    - id: nived-factory-dashboard
+      name: nived-factory/dashboard
 
 - id: web
   config:
