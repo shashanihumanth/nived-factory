@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { EventEmitter } from 'node:events'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, delimiter, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
@@ -11,7 +12,7 @@ import { chromium } from 'playwright-core'
 import { describe, fold, initial, type Activity } from '../src/dashboard/activity.ts'
 import { criteriaOf, findRepository, readGit, reportIn, toState } from '../src/dashboard/github.ts'
 import { buildRun, jobOf, type GitHubState, type Member, type RunFacts } from '../src/dashboard/run.ts'
-import { ActivityReader } from '../src/dashboard/watcher.ts'
+import { ActivityReader, RunWatcher } from '../src/dashboard/watcher.ts'
 
 const events = (...list: [type: string, data: object][]) =>
   list.map(([type, data], i) => ({ type, data, time: i + 1, seq: i }) as unknown as SessionEvent).reduce(fold, initial())
@@ -223,6 +224,120 @@ test('reads a closed chat again after it did something', async () => {
   assert.equal(await count(), 0)
   reader.forget('chat')
   assert.equal(await count(), 1)
+})
+
+test('reads a chat again some time after it could not be read', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let reads = 0
+  const reader = new ActivityReader({
+    sessions: new Map(), logger: { warn() {} },
+    sessionQuery: { observeSession: async () => {
+      if (++reads === 1) throw new Error('too many open files')
+      return { data: null, header: { cwd: '/' }, [Symbol.dispose]() {} }
+    } },
+    sessionData: { getState: () => ({ value: activity({ runs: [{ spec: 5, at: 1 }] }) }) },
+  } as never, {} as never)
+  const count = async () => (await reader.read('chat')).activity.runs.length
+  assert.equal(await count(), 0)
+  assert.equal(await count(), 0)
+  assert.equal(reads, 1, 'not at every change')
+  t.mock.timers.tick(30_000)
+  assert.equal(await count(), 1)
+})
+
+test('a second spec in the same chat replaces the first at once', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'dashboard-'))
+  const { PATH } = process.env
+  const answer = (spec: number, mergedAt: string | null) => JSON.stringify({ data: { repository: {
+    issue: { title: `Spec ${spec}`, url: 'u', state: 'OPEN', comments: { nodes: [] }, subIssues: { nodes: [
+      { number: spec * 10, title: 'Ticket', url: 'u', closedAt: null, labels: { nodes: [] }, blockedBy: { nodes: [] } },
+    ] } },
+    pullRequests: { nodes: [{ number: 9, url: 'u', state: 'OPEN', isDraft: true, isCrossRepository: false, createdAt: '2026-01-01T00:00:00Z', mergedAt, history: { nodes: [] }, latest: { nodes: [] } }] },
+    refs: { nodes: [] },
+  } } })
+  writeFileSync(join(folder, 'gh'), `#!/bin/sh
+case "$*" in
+  *"repo view"*) echo '{"owner":{"login":"a"},"name":"b","url":"u"}' ;;
+  *spec=5*) echo '${answer(5, '2026-01-02T00:00:00Z')}' ;;
+  *spec=6*) echo '${answer(6, null)}' ;;
+esac
+`, { mode: 0o755 })
+  process.env.PATH = `${folder}${delimiter}${PATH}`
+
+  let runs = [{ spec: 5, at: 1 }]
+  const reader = { read: async () => ({ activity: activity({ runs, working: true }), cwd: folder, live: true }), leadsOf: async () => ['chat'] }
+  const watcher = new RunWatcher('chat', reader as never, () => {})
+  const seen: any[] = []
+  const viewer = Object.assign(new EventEmitter(), { end() {}, write(text: string) { seen.push({ ...seen.at(-1), ...JSON.parse(text.slice('data: '.length)) }) } })
+  const board = async (ticket: number) => {
+    const end = Date.now() + 8_000
+    while (seen.at(-1)?.tickets[0]?.number !== ticket) {
+      assert.ok(Date.now() < end, `ticket ${ticket} never came`)
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+  }
+  try {
+    watcher.add(viewer as never)
+    await board(50)
+    assert.notEqual(seen.at(-1).finishedAt, null)
+    runs = [...runs, { spec: 6, at: 2 }]
+    watcher.changed({ id: 'chat' } as never, true)
+    await board(60)
+    const second = seen.filter(({ spec }) => spec.number === 6)
+    assert.ok(second.every(({ finishedAt, tickets }) => finishedAt === null && tickets[0]?.number !== 50), 'nothing of the first spec')
+  } finally {
+    watcher.stop()
+    process.env.PATH = PATH
+    rmSync(folder, { recursive: true })
+  }
+})
+
+/** Loads a module of the browser half with the given stand-in for React, which comes from dsh. */
+async function loadClient(file: string, react: object): Promise<any> {
+  const { outputFiles } = await build({
+    entryPoints: [fileURLToPath(new URL(`../src/dashboard/client/${file}`, import.meta.url))],
+    bundle: true, write: false, format: 'iife', globalName: 'client', external: ['react'], jsx: 'transform',
+  })
+  return new Function('require', `${outputFiles[0]!.text};return client`)(() => react)
+}
+
+test('forgets the ticket under the pointer when it leaves the board', async () => {
+  const { Board } = await loadClient('Board.tsx', { Component: class {}, createRef: () => ({}) })
+  const board = new Board()
+  const states: object[] = []
+  Object.assign(board, { props: { tickets: [] }, state: { from: 1, lines: [] }, setState: (state: object) => { states.push(state) } })
+  board.board.current = { querySelector: () => null }
+  board.componentDidUpdate({ tickets: [ticket(1)] }, board.state, new Map())
+  assert.deepEqual(states, [{ from: null, lines: [] }])
+})
+
+test('connects again after an error answer, until the tab closes', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const sources: { readyState: number, onerror: () => void }[] = []
+  class Source {
+    static CLOSED = 2
+    readyState = 0
+    constructor() { sources.push(this as never) }
+    close() {}
+  }
+  Object.assign(globalThis, { EventSource: Source })
+  t.after(() => { Reflect.deleteProperty(globalThis, 'EventSource') })
+  let leave = () => {}
+  const { useRun } = await loadClient('live.ts', { useState: () => [undefined, () => {}], useEffect: (effect: () => () => void) => { leave = effect() } })
+  useRun('chat')
+  const fail = (readyState: number) => {
+    Object.assign(sources.at(-1)!, { readyState }).onerror()
+    t.mock.timers.tick(3_000)
+  }
+  fail(0)
+  assert.equal(sources.length, 1, 'the browser itself tries again')
+  fail(2)
+  assert.equal(sources.length, 2)
+  sources.at(-1)!.readyState = 2
+  sources.at(-1)!.onerror()
+  leave()
+  t.mock.timers.tick(3_000)
+  assert.equal(sources.length, 2)
 })
 
 test('drops everything but plain formatting from text that GitHub rendered', async () => {

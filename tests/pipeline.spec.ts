@@ -79,13 +79,12 @@ test('names only packaged skills and files that exist', async () => {
   }
 })
 
-/** Runs a pipeline script against a fake `git` and `gh`; returns its result and every `gh` call that changes something. */
+/** Runs a pipeline script against a fake `gh`; returns its result and every `gh` call that changes something. */
 function runScript(script: string, args: string[], gh: string) {
   const bin = mkdtempSync(join(tmpdir(), 'pipeline-script-'))
   try {
     const log = join(bin, 'log')
     writeFileSync(log, '')
-    writeFileSync(join(bin, 'git'), '#!/bin/sh\necho https://github.com/example/repo\n', { mode: 0o755 })
     writeFileSync(join(bin, 'gh'), `#!/bin/sh\nlog='${log}'\n${gh}`, { mode: 0o755 })
     const result = spawnSync('bash', [join(root, 'pipeline', script), ...args], {
       encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
@@ -95,6 +94,15 @@ function runScript(script: string, args: string[], gh: string) {
     rmSync(bin, { recursive: true })
   }
 }
+
+// In a fork, `gh` picks the original project, where the agents' other commands and the dashboard work too.
+test('leaves the choice of the repository to gh', () => {
+  for (const script of ['ensure-labels.sh', 'post-report.sh', 'protect-repository.sh']) {
+    const text = readFileSync(join(root, 'pipeline', script), 'utf8')
+    assert.match(text, /gh repo view --json/, script)
+    assert.doesNotMatch(text, /git remote/, script)
+  }
+})
 
 test('creates only the labels that are missing, whatever their case', () => {
   const { status, stderr, calls } = runScript('ensure-labels.sh', [], `

@@ -11,8 +11,10 @@ const { isLocalPage } = screenshot
 const page = `<title>Tasks</title><body style="margin:0;background:#fff">
 <button onclick="document.body.style.background = 'rgb(255,0,0)'">Add</button><input id="title">
 <a id="away" href="/away">Away</a>`
+let elsewhere = ''
 const server = createServer((request, response) => {
   if (request.url === '/away') return response.writeHead(302, { location: 'http://example.invalid/' }).end()
+  if (request.url === '/elsewhere') return response.writeHead(302, { location: elsewhere }).end()
   if (request.url === '/hang') return
   response.writeHead(request.url === '/missing' ? 404 : 200, { 'content-type': 'text/html' }).end(page)
 })
@@ -89,6 +91,24 @@ test('saves nothing when a step leaves this computer or a write is refused', asy
   const steps = [{ action: 'click', target: '#away' }]
   await assert.rejects(call({ url: `${origin}/`, folder: '/notes', steps }), /not on this computer|Step 1/)
   await assert.rejects(call({ url: `${origin}/`, folder: '/etc' }, { deny: true }), /outside the workspace/)
+})
+
+test('runs no step on a page that is not on this computer', async () => {
+  let clicks = 0
+  const outside = createServer((request, response) => {
+    if (request.url === '/click') clicks++
+    response.writeHead(200, { 'content-type': 'text/html' }).end('<button onclick="fetch(\'/click\')">Go</button>')
+  })
+  await new Promise<void>(resolve => outside.listen(0, '127.0.0.2', resolve))
+  elsewhere = `http://127.0.0.2:${(outside.address() as AddressInfo).port}/`
+  try {
+    const steps = [{ action: 'click', target: 'button' }]
+    await assert.rejects(call({ url: `${origin}/elsewhere`, folder: '/notes', steps }), /not on this computer/)
+    assert.equal(clicks, 0)
+  } finally {
+    outside.closeAllConnections()
+    outside.close()
+  }
 })
 
 test('stops when the call is cancelled', async () => {

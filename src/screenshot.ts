@@ -42,14 +42,18 @@ async function capture(browser: Browser, url: string, size: Size, steps: readonl
   const response = await page.goto(url, { timeout: 30_000 })
   // Pages that keep a request open never become idle, and are captured as they are.
   const settle = () => page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {})
+  const checkAddress = () => {
+    if (!isLocalPage(page.url())) throw new Error(`The page moved to ${page.url()}, which is not on this computer.`)
+  }
   await settle()
   for (const [index, step] of steps.entries()) {
+    checkAddress()
     await ACTIONS[step.action]!.run(page, step).catch((error: Error) => {
       throw new Error(`Step ${index + 1} (${step.action}) failed at ${size} size: ${error.message}`)
     })
   }
   if (steps.length > 0) await settle()
-  if (!isLocalPage(page.url())) throw new Error(`The page moved to ${page.url()}, which is not on this computer.`)
+  checkAddress()
   const image = await page.screenshot({ animations: 'disabled' })
   await context.close()
   return { image, status: response?.status() ?? 0 }

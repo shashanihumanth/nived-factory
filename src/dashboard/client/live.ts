@@ -5,20 +5,33 @@ import type { RunView } from '../run.ts'
 import { duration } from './format.ts'
 
 const ROUTE = '/nived-factory/dashboard'
+const RECONNECT = 3_000
 
-/** `lost` means that dsh does not answer. The browser keeps trying until it does. */
+/** `lost` means that dsh does not answer. The page keeps trying until it does. */
 export function useRun(session: string): { run: RunView | undefined, lost: boolean } {
   const [run, setRun] = React.useState<RunView>()
   const [lost, setLost] = React.useState(false)
   React.useEffect(() => {
     setRun(undefined)
     setLost(false)
-    const source = new EventSource(`${ROUTE}/run?session=${encodeURIComponent(session)}`)
-    // The first message holds every part, later ones only the parts that changed.
-    source.onmessage = ({ data }) => { setRun(old => ({ ...old, ...JSON.parse(data) })) }
-    source.onopen = () => { setLost(false) }
-    source.onerror = () => { setLost(true) }
-    return () => { source.close() }
+    let source: EventSource
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const connect = () => {
+      source = new EventSource(`${ROUTE}/run?session=${encodeURIComponent(session)}`)
+      // The first message holds every part, later ones only the parts that changed.
+      source.onmessage = ({ data }) => { setRun(old => ({ ...old, ...JSON.parse(data) })) }
+      source.onopen = () => { setLost(false) }
+      source.onerror = () => {
+        setLost(true)
+        // The browser gives up after an error answer, which dsh sends while it starts.
+        if (source.readyState === EventSource.CLOSED) timer = setTimeout(connect, RECONNECT)
+      }
+    }
+    connect()
+    return () => {
+      clearTimeout(timer)
+      source.close()
+    }
   }, [session])
   return { run, lost }
 }

@@ -2,7 +2,7 @@
 # Creates the Factory labels that the repository in the current directory does not have yet.
 set -euo pipefail
 
-repo=$(gh repo view "$(git remote get-url origin)" --json url --jq .url)
+repo=$(gh repo view --json url --jq .url)
 existing=$(gh label list --repo "$repo" --limit 1000 --json name --jq '.[].name')
 
 while IFS='|' read -r name color description; do
