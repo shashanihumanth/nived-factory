@@ -13,7 +13,7 @@ The project is at an early stage. It currently has five components:
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
-| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, and a greeting by name and a character ripple on the new session page |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, a greeting by name and a character ripple on the new session page, and our character with a funny line, such as "Sweating binaries", while an agent works |
 | Dashboard | A live tab for `/implement-spec` runs: the tickets on a board, the agents, GitHub and the spec's comments |
 
 ## Requirements
@@ -189,7 +189,7 @@ Restart dsh after a build to load the new code.
 | `pipeline/` | The delivery rules: `delivery.md` for every session, `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
-| `brand/` | The logo and name shown in the sidebar and browser tab, and the font of the greeting |
+| `brand/` | The logo and name shown in the sidebar and browser tab, the character shown while an agent works, and the font of the greeting |
 | `docs/` | The plugin page's detail document, and the smooth logo for this page |
 | `PRODUCT.md` | What the plugin is, who it is for, and what future work must keep |
 | `DESIGN.md` | The theme's colors, the look of the dashboard, and the rules for interface work |

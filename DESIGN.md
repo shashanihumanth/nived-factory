@@ -81,6 +81,16 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/ripple.ts` holds it.
 
+## While an agent works
+
+- **Character:** the logo's body, squinting and pushing, with sweat flying off both sides. It takes the place of dsh's whale tail at the end of a chat, at 20px, and grows with the text size in Settings. The row keeps its height.
+- **Color:** the body is `accent`. The sweat is the blue `#4f83cc` of the dashboard's characters, because coral drops would look like part of the body.
+- **Words:** a short, funny line about factory work or code, then the running time: "Sweating binaries for 3s ···". Each reply starts with a random line and changes it about every 20 seconds. A line is two to four words, starts with an "-ing" verb, and never sounds like an error or a real status.
+- **Motion:** ten small steps a second. It stays still for people who ask their system for less motion or high contrast; the words stay.
+- Screen readers hear "Working" once. Languages other than English keep dsh's text beside our character.
+
+`src/running.ts` holds it, and the character is `brand/working.svg`.
+
 ## Dashboard
 
 - **Order:** what the run is and how far it got, then what needs the user, then the board at full width, then Agents, GitHub and Comments side by side, then Activity. A narrow page stacks the three parts, and the board scrolls sideways.
@@ -95,7 +105,7 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 ## What stays as dsh has it
 
-- Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting and controls above.
+- Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting, the controls and the sign of a running agent above.
 - Colors that carry their own meaning: diff backgrounds, syntax highlighting, charts and file icons. Diff text in a chat uses `success` and `error`.
 
 ## Rules for new interface work

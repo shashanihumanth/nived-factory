@@ -7,6 +7,7 @@ import { brandPage, css as brandCss, titleScript } from '../src/brand.ts'
 import { css as controlsCss } from '../src/controls.ts'
 import { computerName, css as greetingCss } from '../src/greeting.ts'
 import { css as rippleCss, script as rippleScript } from '../src/ripple.ts'
+import { css as runningCss, script as runningScript } from '../src/running.ts'
 import * as theme from '../src/theme.ts'
 
 const { colors, tokens } = theme
@@ -90,8 +91,9 @@ test('adds its styles to the page only while it is on', async () => {
   }
   const plugin = await ctx.plugin(theme)
   assert.deepEqual(rows(), [
-    { kind: 'style', text: theme.css + brandCss + controlsCss + rippleCss + greetingCss(computerName()) },
+    { kind: 'style', text: theme.css + brandCss + controlsCss + rippleCss + runningCss + greetingCss(computerName()) },
     { kind: 'script', placement: 'head', text: rippleScript },
+    { kind: 'script', placement: 'head', text: runningScript },
   ])
   assert.deepEqual(taps, [brandPage])
   assert.match(theme.css, /^html body\{[^{}]*--dsw-alias-bg-base:#ffffff;[^{}]*\}html body\[data-ds-dark-theme\]\{[^{}]*--dsw-alias-bg-base:#1f1f1f;[^{}]*\}/)
@@ -103,7 +105,7 @@ test('adds its styles to the page only while it is on', async () => {
 })
 
 test('the logo uses the accent color', () => {
-  for (const file of ['../brand/logo.svg', '../docs/logo.svg']) {
+  for (const file of ['../brand/logo.svg', '../brand/working.svg', '../docs/logo.svg']) {
     assert.ok(readFileSync(new URL(file, import.meta.url), 'utf8').includes(`fill="${colors.accent[0]}"`), file)
   }
 })

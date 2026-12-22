@@ -27,12 +27,12 @@ One plugin covers the whole path: planning, building, review and a merged pull r
 ## Capabilities and Constraints
 
 - Five components: the Factory preset (28 skills, delivery rules, screenshots, build tools and design checks), Web search through the user's own SearXNG, Web fetch, the Factory theme, and the Dashboard, a live view of an `/implement-spec` run.
-- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the greeting and the character ripple on the new session page, and the texts, icons and preview image in **Plugins**. The Dashboard tab is the plugin's only screen of its own.
+- The interface work so far is the theme's colors, the logo and name in the sidebar and browser tab, two restyled controls (New Session and the buttons under a message), the greeting and the character ripple on the new session page, the character and funny line shown while an agent works, and the texts, icons and preview image in **Plugins**. The Dashboard tab is the plugin's only screen of its own.
 - The dashboard only shows a run. It observes agents, git and GitHub; agents never report to it, and it gives no time estimates.
 - Never edit dsh's own files. Change it only through what plugins may do.
 - dsh's own presets stay unchanged. Skills appear only in Factory sessions.
 - Every component must keep working when the others are switched off.
-- The theme changes colors, brand, those two controls, and the headline and click animation of the new session page only. Other fonts, other layout, syntax highlighting, charts and file icons stay as dsh has them.
+- The theme changes colors, brand, those two controls, the headline and click animation of the new session page, and the sign of a running agent only. Other fonts, other layout, syntax highlighting, charts and file icons stay as dsh has them.
 - Delivery rules are instructions that agents follow, not locks. Only GitHub's own protection is a lock.
 - Texts are in English only.
 
@@ -63,5 +63,5 @@ Undecided: enhancements to the theme. Add them here when they are planned.
 ## Accessibility & Inclusion
 
 - Text has a contrast of at least 4.5:1, in light and dark mode. Only disabled text may be fainter.
-- The logo and the dashboard stay still, and the character ripple does not appear, for people who ask their system for less motion. The ripple also stays away in high-contrast mode.
+- The logo, the character of a running agent and the dashboard stay still, and the character ripple does not appear, for people who ask their system for less motion. In high-contrast mode the ripple also stays away and that character is still. Screen readers hear "Working" instead of the funny lines.
 - Everything on the dashboard works with the keyboard, and no state is shown by color or movement alone.
