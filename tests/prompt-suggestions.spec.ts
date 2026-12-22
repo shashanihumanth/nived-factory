@@ -20,8 +20,10 @@ test('only a safe answer of one short line becomes a suggestion', () => {
   const read = (answer: string) => toSuggestion(answer, ['implement-spec'])
   assert.equal(read(' NEXT: merge it once CI is green buddy\n'), 'merge it once CI is green buddy')
   assert.equal(read('NEXT: "yes, fix it"'), 'yes, fix it')
+  assert.equal(read('NEXT: "yes" to A, "no" to "B"'), '"yes" to A, "no" to "B"')
   assert.equal(read('NEXT: /implement-spec'), '/implement-spec')
-  for (const answer of ['', 'DONE:', 'RISKY: yes, delete them', 'NEXT:', 'yes, fix it', 'NEXT: a\nb', 'NEXT: /deploy-now', `NEXT: ${'w '.repeat(90)}`, 'NEXT: a\u001b[31m']) {
+  assert.equal(read('NEXT: go \u{1f469}\u200d\u{1f4bb}'), 'go \u{1f469}\u200d\u{1f4bb}')
+  for (const answer of ['', 'DONE:', 'RISKY: yes, delete them', 'NEXT:', 'yes, fix it', 'NEXT: a\nb', 'NEXT: /deploy-now', `NEXT: ${'w '.repeat(90)}`, 'NEXT: a\u001b[31m', 'NEXT: \u202eti eteled', 'NEXT: go\u200b']) {
     assert.equal(read(answer), null, JSON.stringify(answer))
   }
 })
@@ -56,7 +58,8 @@ async function run(answer: () => Promise<string>, { preset = 'factory', origin =
   provide('sessions', { get: (id: string) => id === 'chat' ? session : undefined })
   provide('agents', { get: () => ({}) })
   provide('skills', { list: async () => [{ name: 'hidden', description: 'x', invocation: { userInvocable: false } }, { name: 'implement', description: 'Build it', invocation: { userInvocable: true } }] })
-  provide('sessionProjections', { register: async () => {}, stateOf: () => preset })
+  provide('sessionProjections', { register: async () => {} })
+  provide('agentPresets', { presetForSession: () => preset })
   provide('webServer', { register: (route: any) => { handler = route.handler; return () => {} } })
   provide('llm', {
     prepareCall: async (config: object, signal: AbortSignal, configure: any) => ({

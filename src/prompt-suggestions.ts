@@ -1,6 +1,7 @@
 /** Suggests the user's likely next message in Factory chats. The browser half shows it as grey text in the empty chat box. */
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
+import type {} from '@deepseek-ai/dsh-agent-preset'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session, SessionEvent, SessionId } from '@deepseek-ai/dsh-session'
@@ -27,7 +28,7 @@ declare module '@deepseek-ai/dsh-session-projection/types' {
 }
 
 export const name = 'nived-factory-prompt-suggestions'
-export const inject = ['agents', 'llm', 'loader', 'sessionProjections', 'sessions', 'skills', 'webServer']
+export const inject = ['agentPresets', 'agents', 'llm', 'loader', 'sessionProjections', 'sessions', 'skills', 'webServer']
 
 const TIMEOUT = 10_000
 /** Room for a short thought before the line, because some models always think. */
@@ -95,8 +96,10 @@ export function excerpt(events: readonly SessionEvent[]): { userMessages: string
 
 /** The message in the model's answer, or null when there is none to show. */
 export function toSuggestion(answer: string, commands: readonly string[]): string | null {
-  const line = /^NEXT:(.*)$/.exec(answer.trim())?.[1]!.trim().replace(/^(["'`])(.*)\1$/, '$2')
-  if (line === undefined || line === '' || line.length > MAX_LENGTH || /\p{Cc}/u.test(line)) return null
+  const line = /^NEXT:(.*)$/.exec(answer.trim())?.[1]!.trim().replace(/^(["'`])((?:(?!\1).)*)\1$/, '$2')
+  if (line === undefined || line === '' || line.length > MAX_LENGTH) return null
+  // Invisible characters could show another text than the one that is sent. The two joiners belong to emoji and some scripts.
+  if (/[[\p{Cc}\p{Cf}]--[\u200C\u200D]]/v.test(line)) return null
   const command = /^\/(\S*)/.exec(line)?.[1]
   return command === undefined || commands.includes(command) ? line : null
 }
@@ -151,7 +154,7 @@ export async function apply(ctx: Context): Promise<void> {
   ctx.on('session/event', (session, event) => {
     if (event.type === 'turn/start') drop(session)
     if (event.type !== 'turn/end' || event.data.reason.kind !== 'completed' || session.header.origin === 'subagent') return
-    if (ctx.sessionProjections.stateOf(session, 'agentPreset') === 'factory') replies.set(session, { seq: event.seq, stop: new AbortController() })
+    if (ctx.agentPresets.presetForSession(session) === 'factory') replies.set(session, { seq: event.seq, stop: new AbortController() })
   }, { global: true })
   ctx.on('session/disposed', drop, { global: true })
   ctx.effect(() => () => { for (const session of [...replies.keys()]) drop(session) })
