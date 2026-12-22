@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Dashboard",
+    "description": "A Dashboard tab in every chat that runs /implement-spec: a live board of the tickets, what each agent is doing, the pull request, branches and worktrees, and the comments on the spec. It only shows, and never changes anything. The board needs GitHub."
+  }
+}

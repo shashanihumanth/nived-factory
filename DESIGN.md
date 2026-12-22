@@ -81,6 +81,18 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/ripple.ts` holds it.
 
+## Dashboard
+
+- **Order:** what the run is and how far it got, then what needs the user, then the board at full width, then Agents, GitHub and Comments side by side, then Activity. A narrow page stacks the three parts, and the board scrolls sideways.
+- **Surfaces:** columns are `panel` without a border. Cards are a layer above them with a thin border, all of the same height. A column shows five cards and scrolls after that. Titles are 13px, and nothing is smaller than 11px. All of it grows with the text size in Settings.
+- **Color:** `accent` marks what is being worked on, `success` what is merged, `warning` what needs the user or went wrong. Every state also has words. With the theme off, light mode darkens dsh's own text colors until they reach 4.5:1.
+- **Characters:** one for each agent: a round body with two eyes, 44px in the Agents list and smaller on cards and in the history. The lead is always `accent`. The others take the next free of 12 colors, so no two active agents share one. Four movements (hop, sway, nod, lean), three ways of looking around and different speeds keep a group from moving in step. Waiting narrows the eyes, finished closes them, and stopped tilts and fades the body.
+- **Links:** dotted lines join a ticket to the ones it waits for and the ones that wait for it, on hover or keyboard focus. The rest of the board fades. A focused card keeps the focus when it moves. If a linked card is scrolled away, its line ends at the column's edge with the ticket's number.
+- **Motion:** a card flies to its new column. When the run finishes, its characters appear once in a row and bow, and one line sums up the run. Nothing moves for people who ask their system for less motion.
+- **Cost:** animate `transform`, `scale` and `opacity` only, and as few elements as possible: at most two for each character. With 8 agents at work, 16 characters use about 20% of one processor core. With the tab closed they use nothing.
+
+`src/dashboard/client/` holds it.
+
 ## What stays as dsh has it
 
 - Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting and controls above.
@@ -88,6 +100,6 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 ## Rules for new interface work
 
-- Use dsh's `--dsw-alias-*` tokens in components, never a color value. The theme then applies by itself.
+- Use dsh's `--dsw-alias-*` tokens in components, never a color value. The theme then applies by itself. The characters are the exception: their colors tell agents apart, in both modes.
 - To change a color, change it here and in `src/theme.ts`. Check light and dark mode.
 - Add a color only when none of these fits.
