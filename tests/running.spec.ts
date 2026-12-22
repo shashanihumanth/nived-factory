@@ -84,10 +84,15 @@ test('every scene is a valid picture that moves in steps', async () => {
   await page.close()
 })
 
-test('screen readers get a plain status', async () => {
+test('screen readers get a plain status and the running time', async () => {
   const page = await open()
   assert.equal(await page.locator('[role=status]').textContent(), 'Working')
-  assert.equal(await page.locator('#text').getAttribute('aria-hidden'), 'true')
+  await tick(page, 75)
+  // What Chrome itself hands to a screen reader.
+  const { nodes } = await (await page.context().newCDPSession(page)).send('Accessibility.getFullAXTree')
+  const heard = nodes.filter(node => !node.ignored).map(node => node.name?.value as string)
+  assert.ok(heard.includes('Working for 75s'))
+  assert.deepEqual(heard.filter(name => lines.some(line => name?.includes(line))), [])
   await page.close()
 })
 
@@ -95,7 +100,18 @@ test('other languages keep the text of dsh', async () => {
   const page = await open('深度求索中')
   assert.equal(await page.locator('#base').textContent(), '深度求索中 for 1s ···')
   assert.equal(await page.locator('[role=status]').textContent(), '深度求索中')
-  assert.equal(await page.locator('#text').getAttribute('aria-hidden'), null)
+  assert.equal(await page.locator('#text').getAttribute('aria-label'), null)
+  await page.close()
+})
+
+test('a change of language during a reply leaves nothing of ours behind', async () => {
+  const page = await open()
+  assert.ok(await page.locator('#icon').getAttribute('style'))
+  await page.evaluate(() => { document.querySelector('#base')!.firstChild!.nodeValue = '深度求索中 ···' })
+  assert.equal(await page.locator('#base').textContent(), '深度求索中 ···')
+  assert.equal(await page.locator('#text').getAttribute('aria-label'), null)
+  assert.equal(await page.locator('#base').getAttribute('aria-hidden'), null)
+  assert.equal(await page.locator('#icon').getAttribute('style') || null, null)
   await page.close()
 })
 

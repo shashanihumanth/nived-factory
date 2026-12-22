@@ -10,6 +10,8 @@ function follow(all: typeof scenes, draw: typeof picture): void {
   const COPY = 'data-shimmer-text'
   const ICON = 'span:has(>svg[viewBox="0 0 16 16"])'
   const image = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+  /** What we add for a line, taken away again when the language changes. */
+  const SCENE = ['--factory-scene', '--factory-still']
   const shown = new WeakMap<Element, { line: string, since: number }>()
   let last = ''
 
@@ -20,9 +22,8 @@ function follow(all: typeof scenes, draw: typeof picture): void {
     last = others[Math.floor(Math.random() * others.length)]!
     shown.set(row, { line: last, since: Date.now() })
     const [shapes, movement] = all[last]!
-    const icon = row.querySelector<HTMLElement>(ICON)
-    icon?.style.setProperty('--factory-scene', image(draw(shapes, movement)))
-    icon?.style.setProperty('--factory-still', image(draw(shapes)))
+    const pictures = [draw(shapes, movement), draw(shapes)]
+    SCENE.forEach((name, i) => row.querySelector<HTMLElement>(ICON)?.style.setProperty(name, image(pictures[i]!)))
     return last
   }
 
@@ -33,13 +34,22 @@ function follow(all: typeof scenes, draw: typeof picture): void {
       if (status && DSH_TEXT.test(status.textContent)) status.firstChild!.nodeValue = 'Working'
       const text = row.querySelector('[data-shimmer]')
       if (!text) continue
-      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT)
-      while (walker.nextNode()) {
-        const node = walker.currentNode
-        if (!DSH_TEXT.test(node.nodeValue!)) continue
-        node.nodeValue = node.nodeValue!.replace(DSH_TEXT, lineFor(row))
-        // Screen readers get the plain status instead.
-        text.setAttribute('aria-hidden', 'true')
+      // The copy beside it has no text of its own, so this is the line.
+      const node = document.createTreeWalker(text, NodeFilter.SHOW_TEXT).nextNode()
+      if (!node) continue
+      const written = node.nodeValue!
+      if (DSH_TEXT.test(written)) {
+        node.nodeValue = written.replace(DSH_TEXT, lineFor(row))
+        // Screen readers get the running time without the joke.
+        text.setAttribute('role', 'img')
+        text.setAttribute('aria-label', written.replace(DSH_TEXT, 'Working').replace(/\W+$/, ''))
+        text.firstElementChild!.setAttribute('aria-hidden', 'true')
+      } else if (shown.has(row) && !written.startsWith(shown.get(row)!.line)) {
+        shown.delete(row)
+        text.removeAttribute('role')
+        text.removeAttribute('aria-label')
+        text.firstElementChild!.removeAttribute('aria-hidden')
+        SCENE.forEach(name => row.querySelector<HTMLElement>(ICON)?.style.removeProperty(name))
       }
       // The copy that the light sweeps over must match the text letter by letter.
       for (const copy of text.querySelectorAll(`[${COPY}]`)) {
@@ -56,12 +66,16 @@ export const script = `(${follow})(${JSON.stringify(scenes)},${picture})`
 const [shapes, movement] = scenes['Sweating binaries']!
 /** dsh's icon, found by the view box of its still whale because its class names change with every build. */
 const ICON = 'html body [data-chat-running] span:has(>svg[viewBox="0 0 16 16"])'
+/** The icon and the text beside it. */
+const CONTENT = 'html body [data-chat-running]>span:has(>span>svg[viewBox="0 0 16 16"])'
 /** Follows the text size in Settings, as dsh's own icon does. */
 const HEIGHT = 'calc(20px + var(--dsh-content-font-delta,0px))'
 
 export const css = [
   `${ICON}{width:calc(1.5*${HEIGHT});height:${HEIGHT};background:var(--factory-scene,url("${dataUrl(picture(shapes, movement))}")) center/contain no-repeat}`,
   `${ICON}>*{display:none}`,
+  // Our lines are longer than dsh's, so on a narrow page they take a second row instead of running off the edge.
+  `${CONTENT}{max-width:100%;height:auto;min-height:calc(28px + var(--dsh-content-font-delta,0px))}`,
   // Set here because the image itself cannot see these preferences.
   `@media (prefers-reduced-motion:reduce),(forced-colors:active){${ICON}{background-image:var(--factory-still,url("${dataUrl(picture(shapes))}"))}}`,
 ].join('')
