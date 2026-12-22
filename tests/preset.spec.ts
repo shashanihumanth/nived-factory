@@ -37,7 +37,7 @@ test('declares Factory as Standard plus its own rows and withdraws it on unload'
   assert.deepEqual(
     factory.plugins.slice(2).map(({ id }) => id),
     [
-      'nived-factory-skills', 'nived-factory-persona', 'nived-factory-pipeline', 'nived-factory-skill-reminder',
+      'nived-factory-skills', 'nived-factory-persona', 'nived-factory-pipeline', 'nived-factory-unattended', 'nived-factory-skill-reminder',
       'nived-factory-screenshot', 'nived-factory-impeccable-engine', 'nived-factory-design-checks',
     ],
   )
@@ -50,7 +50,7 @@ test('fails with the reason when the profile has no Standard preset', async () =
   await assert.rejects(load([{ id: 'web' }]), /needs the Standard preset/)
 })
 
-test('adds the settings that skills need, inside groups too, unless Standard sets them', async () => {
+test('adds the settings that skills and delivery need, inside groups too, unless Standard sets them', async () => {
   const rows = [
     { id: 'tool-skill', name: 'skill' },
     { id: 'delegation', name: 'cordis:group', config: [
@@ -58,13 +58,15 @@ test('adds the settings that skills need, inside groups too, unless Standard set
       { id: 'tool-subagent-fork', name: 'subagent', config: { provider: 'fork', maxDepth: 5 } },
     ] },
   ]
+  rows.push({ id: 'tool-ask-user', name: 'ask' })
   const { registered } = await load([{ id: 'preset-standard', config: { plugins: rows } }])
-  assert.deepEqual(registered[0]?.plugins.slice(0, 2), [
+  assert.deepEqual(registered[0]?.plugins.slice(0, 3), [
     { id: 'tool-skill', name: 'skill', config: { catalogDescriptionMaxLength: 1024 } },
     { id: 'delegation', name: 'cordis:group', config: [
       { id: 'tool-subagent', name: 'subagent', config: { provider: 'spawn', maxDepth: 2 } },
       { id: 'tool-subagent-fork', name: 'subagent', config: { provider: 'fork', maxDepth: 5 } },
     ] },
+    { id: 'tool-ask-user', name: 'ask', config: { mode: 'timed', timeout: 120 } },
   ])
 })
 

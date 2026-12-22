@@ -21,19 +21,22 @@ const factoryPlugins: PresetConfig['plugins'] = [
   },
   { id: 'nived-factory-persona', name: 'nived-factory/persona' },
   { id: 'nived-factory-pipeline', name: 'nived-factory/pipeline' },
+  { id: 'nived-factory-unattended', name: 'nived-factory/unattended' },
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },
   { id: 'nived-factory-design-checks', name: 'nived-factory/design-checks' },
 ]
 
-/** Settings that the packaged skills need on Standard's own rows. */
-const skillSettings: Record<string, object> = {
+/** Settings that the packaged skills and the delivery rules need on Standard's own rows. */
+const rowSettings: Record<string, object> = {
   // Impeccable's description is longer than the 500 characters dsh shows the model by default.
   'tool-skill': { catalogDescriptionMaxLength: 1024 },
   // Wayfinder starts subagents that start their own; dsh allows one level by default.
   'tool-subagent': { maxDepth: 2 },
   'tool-subagent-fork': { maxDepth: 2 },
+  // A question must not hold up work while the user is away; dsh waits forever by default.
+  'tool-ask-user': { mode: 'timed', timeout: 120 },
 }
 
 /** Gives the bash tool a shell of its own, so that dsh's other presets keep theirs. */
@@ -47,13 +50,13 @@ function withFactoryShell(bashTool: PresetConfig['plugins'][number], shellConfig
   }
 }
 
-/** Copies Standard's rows, including those inside groups, with `skillSettings` and Factory's shell applied. */
+/** Copies Standard's rows, including those inside groups, with `rowSettings` and Factory's shell applied. */
 function adapt(rows: PresetConfig['plugins'], shellConfig: unknown): PresetConfig['plugins'] {
   return rows.map((row) => {
     if (Array.isArray(row.config)) return { ...row, config: adapt(row.config, shellConfig) }
     // dsh has no bash on Windows.
     if (row.id === 'tool-bash' && process.platform !== 'win32') return withFactoryShell(row, shellConfig)
-    const settings = skillSettings[row.id ?? '']
+    const settings = rowSettings[row.id ?? '']
     // A value set in Standard wins.
     return settings === undefined ? row : { ...row, config: { ...settings, ...row.config as object | undefined } }
   })

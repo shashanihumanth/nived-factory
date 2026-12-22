@@ -1,6 +1,6 @@
 Factory additions to this skill. They replace its steps where they differ. For design work other than `init`, `shape` and `document`, read `{{dir}}/design.md` and follow the Factory delivery steps.
 
-**`init`, `shape` and `document`** plan, they do not build. Work in a worktree from the start, as in step 1 of the Factory delivery steps, deliver the files they write as a docs-only change, then end your turn and wait. Next command: after `init`, `/impeccable shape` if there is no look yet; after `shape`, `/to-spec`, or `/implement` for something small; after `document`, whatever the user was doing.
+**`init`, `shape` and `document`** plan, they do not build. Work in a worktree from the start, as in step 1 of the Factory delivery steps, deliver the files they write as a docs-only change, then end your turn and wait. Next command: after `init`, `/impeccable shape` if there is no look yet; after `shape`, "go" if there is a plan, otherwise `/grill-me` or `/to-spec`; after `document`, whatever the user was doing. When they ran as part of `/grill-me`, continue there instead.
 
 **`shape`** is where the user chooses the look:
 - If an interface exists without `DESIGN.md`, offer `/impeccable document` instead, unless the user wants a redesign or a new screen.

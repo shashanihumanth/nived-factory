@@ -18,14 +18,14 @@ const message = (source: unknown) => createUserMessage({
   source: source as MessageSourceMap['user'],
 })
 
-/** Runs one step that invokes the given skills; returns the prompt section and the text added after them. */
+/** Runs one step that invokes the given skills; returns the prompt section of each kind of agent and the text added after the skills. */
 async function step(skills: string[], decide = (messages: unknown[]): unknown => ({ kind: 'enter', messages })) {
   const ctx = new Context()
-  let section = ''
+  let text: (context: object) => string = () => ''
   ctx.provide('agents', {} as never)
   ctx.provide('systemPrompt', {
     getSectionOrder: () => 2800,
-    section: ({ text }: { text: string }) => { section = text },
+    section: (added: { text: typeof text }) => { text = added.text },
   } as never)
   await ctx.plugin(pipeline)
   const messages = [message({ kind: 'user' }), ...skills.map(name => message({ kind: 'skill-invocation', name, form: 'instructions' }))]
@@ -33,7 +33,8 @@ async function step(skills: string[], decide = (messages: unknown[]): unknown =>
     'agent/pre-step' as never, { messages } as never, (async () => decide(messages)) as never,
   ) as unknown as PreStepDecision
   const added = decision.kind === 'reject' ? [] : decision.messages.slice(messages.length)
-  return { section, decision, added: added.map(({ content }) => JSON.stringify(content)) }
+  const at = (delegationDepth: number) => text({ session: { header: { delegationDepth } } })
+  return { section: at(0), subagentSection: at(1), decision, added: added.map(({ content }) => JSON.stringify(content)) }
 }
 
 test('adds the rules of each invoked skill after it, and nothing for other skills', async () => {
@@ -56,6 +57,13 @@ test('stops after planning skills only', async () => {
   ])
 })
 
+test('gives subagents the safety rules without the delivery steps', async () => {
+  const { section, subagentSection } = await step([])
+  assert.match(section, /# Factory delivery/)
+  assert.ok(section.endsWith(subagentSection))
+  assert.match(subagentSection, /^## Safety/)
+})
+
 test('leaves rejected steps alone', async () => {
   const rejected = { kind: 'reject' }
   assert.equal((await step(['implement'], () => rejected)).decision, rejected)
@@ -64,7 +72,8 @@ test('leaves rejected steps alone', async () => {
 test('names only packaged skills and files that exist', async () => {
   for (const skill of ruleFiles) assert.ok(existsSync(join(root, 'skills', skill, 'SKILL.md')), `${skill} is not packaged`)
 
-  const texts = [(await step([])).section]
+  const { section, subagentSection } = await step([])
+  const texts = [section, subagentSection]
   for (const skill of ruleFiles) texts.push(...(await step([skill])).added)
   for (const text of texts) {
     assert.doesNotMatch(text, /\{\{/)
@@ -74,7 +83,7 @@ test('names only packaged skills and files that exist', async () => {
     }
   }
   // Agents read these files as they are, so a placeholder in them would never be filled in.
-  for (const file of readdirSync(join(root, 'pipeline')).filter(file => !['delivery.md', 'skills'].includes(file))) {
+  for (const file of readdirSync(join(root, 'pipeline')).filter(file => !['delivery.md', 'safety.md', 'skills'].includes(file))) {
     assert.doesNotMatch(readFileSync(join(root, 'pipeline', file), 'utf8'), /\{\{/, file)
   }
 })

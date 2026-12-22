@@ -14,7 +14,7 @@ export const inject = ['agents']
 
 // Tested wording: without "Step 1" the model often starts exploring, and without "simple" it argues itself out of a skill.
 const REMINDER = `<system-reminder>
-Step 1, before any other tool call, even one that only reads or explores: go through the available skills list and call the \`skill\` tool for every skill that fits this message. One matching phrase in a description is enough. "The task is simple" is never a reason to skip a skill. Skip only skills whose full instructions are already in this conversation. If no skill fits, continue normally. Do not mention this check to the user.
+Step 1, before any other tool call, even one that only reads or explores: go through the available skills list and call the \`skill\` tool for every skill that fits this message. One matching phrase in a description is enough. "The task is simple" is never a reason to skip a skill. Skip skills whose full instructions are already in this conversation. Also skip \`tdd\`, \`code-review\`, \`pr\` and \`grilling\`, unless the user or a command they typed asks for them. If no skill fits, continue normally. Do not mention this check to the user.
 </system-reminder>`
 
 export function apply(ctx: Context): void {

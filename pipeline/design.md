@@ -10,9 +10,9 @@ The skill's own files are in `../skills/impeccable/`, from the folder of this fi
 | No `DESIGN.md`, but a brief in `.impeccable/surfaces/` with a direction contract | The user chose this look. Build it as the brief and its sketch show. |
 | No `DESIGN.md`, but the user described the look in their own words | Follow their words, and quote them where you record the look. |
 | An interface in the code, but none of the above | Keep its look. Suggest `/impeccable document`, which records it. A fix or an addition does not wait for this. |
-| None of the above, and the work needs a new look | Stop. Tell the user to run `/impeccable init` if there is no `PRODUCT.md`, then `/impeccable shape`. A subagent reports this to the agent that started it. |
+| None of the above, and the work needs a new look | While you plan: call the `impeccable` skill and run `init` if there is no `PRODUCT.md`, then `shape`, as `skills/impeccable.md` in this folder describes. The user picks from its sketches. After "go": choose it yourself, as below, and say so in the report. A subagent reports a missing look to the agent that started it. |
 
-If the user tells you to choose the look yourself, do not pick the first one that comes to mind: follow `reference/new-work.md` without the questions, and build the direction that `concept-seed` assigns.
+If the user leaves the look to you ("your taste"), or is away, do not pick the first one that comes to mind: follow `reference/new-work.md` without the questions, and build the direction that `concept-seed` assigns.
 
 ## Building
 
