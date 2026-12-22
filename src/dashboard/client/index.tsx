@@ -1,13 +1,13 @@
-/** The package's browser half: puts the Dashboard tab beside dsh's own in every chat that runs `/implement-spec`. */
+/** Puts the Dashboard tab beside dsh's own in every chat that runs `/implement-spec`. */
 import * as React from 'react'
 import type { AgentView } from '../run.ts'
 import { Dashboard } from './Dashboard.tsx'
 
 /** The parts of dsh's browser services used here. Their packages publish no types for plugins outside dsh. */
-interface ClientContext {
+export interface ClientContext {
   slots: {
     register(options: { name: string, id: string, order?: number, label?: string }, component: React.ComponentType<SessionProps>): () => void
-    inject(slot: string, register: () => () => void): void
+    inject(slot: string, register: () => () => void): () => void
   }
   uiWorkspace: { openSession(target: string | { parentSessionId: string, childSessionId: string, mode: string }): void }
 }
@@ -17,8 +17,6 @@ interface SessionProps {
   /** Null in chats without a run. */
   useProjection(key: 'nived-factory-spec-run'): object | null | undefined
 }
-
-export const inject = ['slots', 'uiWorkspace']
 
 export function apply(ctx: ClientContext): void {
   const openChat = (session: string, target: AgentView | string): void => {

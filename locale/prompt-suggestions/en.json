@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Prompt suggestions",
+    "description": "Shows your likely next message as grey text in the empty chat box after each reply in a Factory chat. Press Tab or the right arrow key to use it, or just type. Each suggestion is one short extra request to the chat's own model."
+  }
+}

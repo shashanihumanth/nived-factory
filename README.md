@@ -6,7 +6,7 @@
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
 
-The project is at an early stage. It currently has five components:
+The project is at an early stage. It currently has six components:
 
 | Component | What it adds |
 |---|---|
@@ -15,6 +15,7 @@ The project is at an early stage. It currently has five components:
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 | Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, a greeting by name and a character ripple on the new session page, and our character acting out a funny line, such as "Sweating binaries", while an agent works |
 | Dashboard | A live tab for `/implement-spec` runs: the tickets on a board, the agents, GitHub and the spec's comments |
+| Prompt suggestions | Your likely next message as grey text in the empty chat box, after each reply in a Factory chat |
 
 ## Requirements
 
@@ -190,6 +191,16 @@ The tab only shows things. To steer the run, write in the chat; to answer a comm
 
 The dashboard sees what agents do through dsh and git at once, and asks GitHub about every 15 seconds while the tab is open, through your own `gh`. The agents do not report to it, and it costs no tokens. Anyone can comment on a public issue, so only comments from your own account, which the agents use, can move a ticket or count as its report. Without GitHub it shows the agents, branches and worktrees, but no board. It reads up to 100 tickets and the latest 50 comments of a spec.
 
+## Prompt suggestions
+
+After a reply in a Factory chat, the empty chat box shows your likely next message in grey, such as "merge it once CI is green" or `/implement-spec`. Press **Tab** or **→** to put it in the box, or tap it on a touch screen. You can edit it, and **Enter** sends it. Just type to ignore it.
+
+- **When it stays silent:** when the next step is not clear, when only you can know the answer, or when the step deletes data, spends money or publishes something. The chat's model judges this, so it can be wrong; nothing is sent until you press Enter. There is also none while an agent works or a goal runs, after an error or a stop, in plan mode, in subagent chats and in new chats.
+- **What it costs:** one short extra request to the chat's own model for each reply, at its lowest thinking level, and only while the chat is open in a browser. It sends up to five of your latest messages, the end of the latest reply and the list of commands. It does not send tool output.
+- **How long it lasts:** until you send a message, also when you reload the page or switch chats. It is not saved in the chat, so it is gone after dsh restarts.
+
+When you switch the component off, a suggestion that is already on screen goes away after you reload the page.
+
 ## Choosing another provider
 
 To use another provider for search or fetch, or after you switch one of these components off, choose one in **Plugins → Web search and fetch**.
@@ -207,7 +218,7 @@ Restart dsh after a build to load the new code.
 | Path | Contents |
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
-| `src/` | One module for each component. `src/dashboard/client/` runs in the browser, and `scripts/build-client.mjs` packs it |
+| `src/` | One module for each component. `src/client/` and `src/dashboard/client/` run in the browser, and `scripts/build-client.mjs` packs them |
 | `pipeline/` | The delivery rules: `delivery.md` and `safety.md` for every session (subagents get only `safety.md`), `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |

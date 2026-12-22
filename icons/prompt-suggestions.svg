@@ -1,0 +1,8 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#nived-factory-prompt-suggestions-card)" fill-opacity="0.85" />
+  <path d="M12 13v10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M15.5 18h8.5M21 15l3 3l-3 3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <defs>
+    <linearGradient id="nived-factory-prompt-suggestions-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#F0A58B" /><stop offset="1" stop-color="#C56141" /></linearGradient>
+  </defs>
+</svg>

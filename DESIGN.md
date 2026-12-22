@@ -104,6 +104,14 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/dashboard/client/` holds it.
 
+## Prompt suggestion
+
+- **Text:** the color and size of dsh's own hint, on one line that ends in "…" when it is too long.
+- **Key:** a small outlined `Tab` after the text sets it apart from dsh's hint. It stays visible when the text is cut.
+- Screen readers hear "Suggestion: …, press Tab to use" as the name of the box. Nothing moves.
+
+`src/client/suggestion.tsx` holds it.
+
 ## What stays as dsh has it
 
 - Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting, the controls and the sign of a running agent above.

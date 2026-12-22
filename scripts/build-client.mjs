@@ -1,10 +1,10 @@
-// Bundles the Dashboard's browser half in the form that dsh loads: a script that hands dsh's own React to one function.
+// Bundles the package's browser half in the form that dsh loads: a script that hands dsh's own React to one function.
 import { build } from 'esbuild'
 
 const { name } = (await import('../package.json', { with: { type: 'json' } })).default
 
 await build({
-  entryPoints: ['src/dashboard/client/index.tsx'],
+  entryPoints: ['src/client/index.tsx'],
   outfile: 'lib/client.js',
   bundle: true,
   format: 'cjs',

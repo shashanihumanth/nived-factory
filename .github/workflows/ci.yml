@@ -109,5 +109,11 @@ jobs:
           for part in '"data-shimmer":' '"data-shimmer-text":'; do
             grep -qF -- "$part" "$plugins/dsh-client-ui-primitives/lib/client.js" || { echo "dsh's text has no $part"; exit 1; }
           done
+      - name: Check that dsh still has the chat box parts that suggestions use
+        run: |
+          chat=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-client-ui-conversation/lib/client.js
+          for part in conversation.input.placeholder data-input-scroll conversation.session.header.utilities; do
+            grep -qF -- "$part" "$chat" || { echo "dsh's chat box has no $part"; exit 1; }
+          done
       - name: Check that dsh fetched the Impeccable engine
         run: timeout 60 sh -c 'until ls ~/.impeccable/bin/*/impeccable 2>/dev/null; do sleep 1; done'
