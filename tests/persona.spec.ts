@@ -15,7 +15,7 @@ test('gives the persona to the main agent and not to its subagents', async () =>
 
   const text = section!.text as (context: AssembleContext) => string
   const at = (delegationDepth?: number) => text({ session: { header: { delegationDepth } } } as never)
-  assert.match(at(), /Your name is Veda/)
+  assert.match(at(), /You are Veda/)
   assert.equal(at(0), at())
   assert.match(at(1), /You are a subagent/)
   assert.doesNotMatch(at(1), /Veda/)
