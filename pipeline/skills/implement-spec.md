@@ -1,14 +1,18 @@
-Factory additions to this skill, for a GitHub tracker. They replace the skill's steps where they differ. You coordinate from the original checkout: subagents write the code, and you own the integration branch, the pull request, the spec comments and the merge. The user is away from now on: the Factory delivery steps say what you decide, what you park and what is reserved. Start with `create_goal`: every ticket of the spec is merged, or parked with the reason, and cleaned up and reported.
+Factory additions to this skill, for a GitHub tracker. They replace the skill's steps where they differ. You coordinate from the original checkout: subagents write the code, and you own the integration branch, the pull request, the spec comments and the merge.
+
+**Before the user leaves.** If one of these fails, tell the user what to do, end your turn and wait:
+- The languages and tools the spec needs are installed. Give the command that installs a missing one: every worker would fail without it.
+- If any ticket is `frontend`, read `{{dir}}/design.md`. When the spec needs a look and none is settled, the user runs `/impeccable shape`.
+
+Then call `create_goal`: every ticket of the spec is merged, or parked with the reason, and cleaned up and reported. From now on the user is away: the Factory delivery steps say what you decide, what you park and what is reserved.
 
 **Start**
 1. Create the integration branch `spec-<n>-<short-slug>` and its worktree as in step 1 of the Factory delivery steps, push it, and call `exit_worktree` to return to the original checkout.
 2. Create the notes folder `$(git rev-parse --path-format=absolute --git-common-dir)/factory/spec-<n>`. It is the skill's directory for exploration notes, because the sandbox blocks writing outside the workspace.
 3. If an integration branch or comments on the spec show an earlier run, continue from them.
-4. Check that the languages and tools the spec needs are installed, before you start any worker, because each of them would fail. If one is missing, stop and give the user the command that installs it.
-5. Collect the rules for commits that `AGENTS.md`, `CONTRIBUTING.md`, the spec or any ticket sets, such as a sign-off, and put them in the brief of every worker, also when the check for them comes in a later ticket. Never rewrite or force-push the integration branch. If a check cannot pass without that, park what depends on it.
-6. If Docker is installed, save the output of `docker ps -a`, `docker volume ls` and `docker image ls` in the notes folder.
-7. If any ticket is `frontend`, read `{{dir}}/design.md`. When the spec needs a look and none is settled, stop before you start any worker and tell the user to run `/impeccable shape`.
-8. Question each blocker once: does the ticket need something that the blocker creates? Where it plainly does not, start the ticket without waiting and note that on the spec.
+4. Collect the rules for commits that `AGENTS.md`, `CONTRIBUTING.md`, the spec or any ticket sets, such as a sign-off, and put them in the brief of every worker, also when the check for them comes in a later ticket. Never rewrite or force-push the integration branch. If a check cannot pass without that, park what depends on it.
+5. If Docker is installed, save the output of `docker ps -a`, `docker volume ls` and `docker image ls` in the notes folder.
+6. Question each blocker once: does the ticket need something that the blocker creates? Where it plainly does not, start the ticket without waiting and note that on the spec.
 
 **Each ticket**
 1. Before the first ticket, read every ticket's blockers from the tracker: `gh api repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '[.[].number]'`, or the "Blocked by" line of the ticket when it has none there. Never guess the order from what a ticket is about. A ticket is ready only when each of its blockers is merged into the integration branch or was closed before this run. Tickets of this run stay open on GitHub until the end, so an open blocker may already be done.

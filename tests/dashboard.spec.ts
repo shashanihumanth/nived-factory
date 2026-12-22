@@ -97,9 +97,17 @@ test('tickets move from blocked to done by what agents, git and comments show', 
   assert.equal(columns(facts({ ...board, agents: [builder(done(20)), merger(done(40))], git: { ...merged, merged: [] } }))[1], 'merging')
   // The lead can merge without a merger.
   assert.equal(columns(facts({ ...board, agents: [builder(done(20))], git: merged }))[1], 'done')
-  // Ticket 2's branch is new and holds no commits, which git also lists as merged.
+  // Ticket 2's branch was merged before, and its builder works on it again.
   const after = facts({ ...board, git: merged, agents: [builder(done(20)), merger(done(40)), agent('ticket-2', 'Implement ticket 2', 45, { working: true })] })
   assert.deepEqual(columns(after), { 1: 'done', 2: 'building', 3: 'ready' })
+})
+
+test('a reviewer that checks the fixes adds a review round', () => {
+  const rounds = (...agents: Member[]) => buildRun(facts({ github: github({}), agents })).reviewRounds
+  assert.equal(rounds(), 0)
+  assert.equal(rounds(agent('reviewer', 'Review the branch', 10, { ...done(20), turns: 1 })), 1)
+  assert.equal(rounds(agent('reviewer', 'Review the branch', 10, { ...done(20), turns: 3 }), agent('ticket-1', 'Implement ticket 1', 1, { turns: 5 })), 3)
+  assert.equal(events(['turn/start', {}], ['turn/end', { reason: { kind: 'completed' } }], ['turn/start', {}]).turns, 2)
 })
 
 test('spec comments and closed issues count as merged', () => {
@@ -164,9 +172,14 @@ test('reads the worktrees and merged branches of a real repository', async () =>
     git('branch', 'ticket-1-a')
     git('checkout', '-b', 'ticket-2-b')
     git('commit', '--allow-empty', '-m', 'more')
+    // A builder that gave up leaves ticket 1's branch without a commit. Ticket 3 was built and merged.
+    git('worktree', 'add', '-b', 'ticket-3-c', join(folder, 'built'), 'main')
+    git('-C', join(folder, 'built'), 'commit', '--allow-empty', '-m', 'built')
+    git('-C', join(folder, 'spec'), 'merge', 'ticket-3-c')
+    git('worktree', 'remove', join(folder, 'built'))
     const state = await readGit(folder, branch => branch.startsWith('spec-5-'))
     assert.deepEqual(state!.worktrees.map(({ path, branch }) => [basename(path), branch]), [[basename(folder), 'ticket-2-b'], ['spec', 'spec-5-app']])
-    assert.deepEqual(state!.merged, ['main', 'spec-5-app', 'ticket-1-a'])
+    assert.deepEqual(state!.merged, ['main', 'spec-5-app', 'ticket-3-c'])
     assert.equal(await readGit(join(folder, 'missing'), () => true), null)
   } finally {
     rmSync(folder, { recursive: true })

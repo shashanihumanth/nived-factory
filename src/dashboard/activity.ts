@@ -10,6 +10,7 @@ const activitySchema = z.object({
   /** The issue number in the user's latest message, which arrives just before the skill. */
   mentioned: z.number().nullable(),
   working: z.boolean(),
+  turns: z.number(),
   /** How the last turn ended. */
   ended: z.string().nullable(),
   startedAt: z.number().nullable(),
@@ -104,7 +105,7 @@ export function fold(state: Activity, event: SessionEvent): Activity {
       return { ...state, children: [...state.children, child] }
     }
     case 'model/selection': return { ...state, model: data.model }
-    case 'turn/start': return { ...state, working: true, ended: null, startedAt: state.startedAt ?? at, activeAt: at }
+    case 'turn/start': return { ...state, working: true, turns: state.turns + 1, ended: null, startedAt: state.startedAt ?? at, activeAt: at }
     case 'turn/end': return { ...state, working: false, ended: data.reason.kind, waiting: null, activeAt: at }
     case 'assistant/message': {
       const { usage } = data
@@ -125,14 +126,14 @@ export function fold(state: Activity, event: SessionEvent): Activity {
 }
 
 export const initial = (): Activity => ({
-  runs: [], mentioned: null, working: false, ended: null, startedAt: null, activeAt: null, model: null, tokens: 0,
+  runs: [], mentioned: null, working: false, turns: 0, ended: null, startedAt: null, activeAt: null, model: null, tokens: 0,
   action: null, waiting: null, children: [], worktrees: [],
 })
 
 /** dsh keeps this folded state for each session, so an old run opens without reading its whole log again. */
 export const activityProjection = {
   key: 'nived-factory-spec-run',
-  stateVersion: 1,
+  stateVersion: 2,
   stateSchema: activitySchema,
   init: initial,
   apply: fold,
