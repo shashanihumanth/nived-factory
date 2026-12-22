@@ -4,7 +4,7 @@
 2. **Open the pull request** with these sections, briefly:
    - `## Summary`: what changes for the user, then the main parts of the code.
    - `## Evidence`: the behaviour before and after, as test output or commands with their result. Interface work shows the table from `screenshots.md`.
-   - `## Review`: what was found, fixed, and left with the reason.
+   - `## Review`: what was found, fixed, and left with the reason. While the review runs, write "In progress".
    - `## Decisions`: what you chose for the user. Leave it out when there is nothing.
    - `Closes #<n>` for each ticket. Copy the ticket's area, priority and type labels.
 3. **Wait for green CI:** `gh pr checks <pr> --watch --fail-fast`. Green means that at least one check ran and all of them passed on the latest commit.
@@ -14,6 +14,6 @@
    - A check that never started, for example because of billing or a missing runner, cannot be fixed in code: park it, with what GitHub reported.
    - A conflict, or a default branch that moved since CI ran: merge it into yours, run the checks, push, and wait again. Two changes can each be green and still break each other.
    - CI uses another version of a tool than this machine: let CI test both when the project supports both. A local pass alone does not show that CI's version works.
-4. **Merge** as soon as CI is green: `gh pr merge <pr> --squash --match-head-commit <commit that passed>`.
+4. **Merge** as soon as CI is green and the review has nothing left to fix. Add its result to the `## Review` section first: `gh pr merge <pr> --squash --match-head-commit <commit that passed>`.
 5. **Watch what the merge started** on the default branch: `gh run list --commit <merge commit>`, then `gh run watch <run>` for each. Do not wait for a run that needs someone's approval; name it in your report. Fix a failure in one new pull request. If it still fails, park it.
-6. Fast-forward the default branch in the original checkout, if it is checked out there and clean. Update the About section when `readme.md` calls for it: that needs no yes.
+6. Call `exit_worktree`, then fast-forward the default branch in the original checkout, if it is checked out there and clean. Update the About section when `readme.md` calls for it: that needs no yes.

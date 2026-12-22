@@ -78,7 +78,7 @@ You can start any skill by typing `/` and its name. The agent also starts these 
 
 It uses `tdd`, `code-review`, `pr` and `grilling` only when you ask for them, or when a command you typed calls them. Factory's own [delivery rules](#delivery) cover testing, review and pull requests without any skill.
 
-dsh lists the skills to the agent once and leaves the choice to it, so an agent can skip one. Factory therefore adds a short reminder to each of your messages. It makes skipping rare, not impossible: if it happens, name the skill.
+dsh lists the skills to the agent once and leaves the choice to it, so an agent can skip one. Factory therefore adds a short reminder to each of your messages, which also names the first delivery step. It makes skipping rare, not impossible: if it happens, name the skill.
 
 Factory also changes three settings, unless you have set them in Standard. Questions from the agent stop waiting after two minutes, so that work goes on while you are away; you can still answer later. It shows the agent skill descriptions of up to 1,024 characters instead of 500, and it lets subagents start one further level of subagents. In Factory that level replaces the limit in **Plugins → Subagent**.
 
