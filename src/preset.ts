@@ -19,6 +19,7 @@ const factoryPlugins: PresetConfig['plugins'] = [
       watch: false,
     },
   },
+  { id: 'nived-factory-persona', name: 'nived-factory/persona' },
   { id: 'nived-factory-pipeline', name: 'nived-factory/pipeline' },
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },

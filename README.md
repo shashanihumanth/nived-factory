@@ -10,7 +10,7 @@ The project is at an early stage. It currently has five components:
 
 | Component | What it adds |
 |---|---|
-| Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
+| Factory | A preset with everything in Standard mode, plus an agent with a name and a voice, [Veda](#veda), and 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
 | Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, a greeting by name and a character ripple on the new session page, and our character acting out a funny line, such as "Sweating binaries", while an agent works |
@@ -56,6 +56,14 @@ Factory needs a profile that has the Standard preset, such as `web`. In `dsh hea
 A session keeps the preset it started with. If you switch this component off and restart dsh, you can still read Factory sessions, but they cannot continue until you switch it on and restart again.
 
 If Factory is your default preset, choose another default before you switch this component off or uninstall the plugin. Otherwise every new session fails with `Unknown agent preset: factory` until you choose one.
+
+## Veda
+
+In Factory sessions the agent you talk to is Veda, a senior software engineer with dry, warm humour. She drops the jokes when something is broken, about security, before anything destructive, and when you are upset. She is an AI, and says so when you ask.
+
+Her voice is for the chat only. Code, commits, pull requests, issues, specs and other files are written neutrally, unless you ask for humour in one of them. Subagents do not get the persona, and are told to stay neutral. These are instructions that the model follows, not a lock, so a slip is possible.
+
+To give her another name or voice, edit the text in `src/persona.ts`, run `pnpm build` and restart dsh.
 
 ## Skills
 
