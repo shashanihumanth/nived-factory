@@ -24,7 +24,7 @@ const css = `
 [data-factory-suggestion] > span { position: absolute; clip-path: inset(50%); }
 [data-factory-suggestion] > bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 [data-factory-suggestion] > kbd {
-  flex: none; padding: 0 5px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-xs);
+  flex: none; padding: 0 5px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: var(--dsw-radius-xs);
   font: inherit; font-size: .8em; line-height: 1.45;
 }
 @media (pointer: coarse) { [data-factory-suggestion] { pointer-events: auto; } }
