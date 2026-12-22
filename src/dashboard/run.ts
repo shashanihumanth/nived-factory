@@ -64,7 +64,7 @@ export interface LocalGit {
   /** Worktrees that exist now. */
   worktrees: { path: string, branch: string }[]
   branches: string[]
-  /** Branches whose commits are all in the integration branch. */
+  /** Branches whose commits are all in the integration branch, without ticket branches that have none of their own. */
   merged: string[]
 }
 
@@ -179,7 +179,7 @@ function ticketViews(github: GitHubState, git: LocalGit | null, agents: AgentVie
   for (const { number, closedAt } of github.tickets) {
     const workers = [...of(number, 'build'), ...of(number, 'merge')]
     const finished = workers.filter(({ status }) => status === 'done').at(-1)
-    // A new branch holds no commits yet, so git alone would call it merged. A finished worker rules that out.
+    // A branch can be merged once and then get more work, so an active worker keeps its ticket open.
     const byGit = finished !== undefined && inIntegration.has(number) && !workers.some(active) ? finished.endedAt : null
     const at = commented.get(number) ?? byGit ?? closedAt
     if (at !== null) mergedAt.set(number, at)
@@ -227,7 +227,8 @@ export function buildRun(facts: RunFacts): RunView {
   const idle = lead.endedAt !== null && busy.length === 0
   const endedAt = finishedAt ?? (idle ? Math.max(lead.endedAt!, ...agents.map(agent => agent.endedAt!)) : null)
 
-  // Each round has one reviewer of each kind, so the nth of a kind belongs to round n.
+  const reviewers = new Set(agents.filter(({ role }) => role === 'review').map(({ id }) => id))
+  // Each group has one reviewer of each kind, so the nth of a kind belongs to group n.
   const rounds: AgentView[][] = []
   const seen = new Map<string, number>()
   for (const reviewer of agents.filter(({ role }) => role === 'review')) {
@@ -262,7 +263,8 @@ export function buildRun(facts: RunFacts): RunView {
     pullRequest: pr && { number: pr.number, url: pr.url, state: pr.state, checks: pr.checks },
     comments: (github?.comments ?? []).map(({ text: _, ...comment }) => comment).toSorted((a, b) => b.at - a.at),
     events: eventsOf(facts, agents, tickets, rounds),
-    reviewRounds: rounds.length,
+    // A reviewer that gets the fixes reads them in a turn of its own.
+    reviewRounds: Math.max(rounds.length, ...facts.agents.filter(({ id }) => reviewers.has(id)).map(({ activity }) => activity.turns)),
     tokens: [...facts.leads, ...facts.agents].reduce((sum, { activity }) => sum + activity.tokens, 0),
   }
 

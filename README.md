@@ -125,7 +125,7 @@ Factory takes every change from a worktree through tests and a review to your de
 ### Plan, say "go", and leave
 
 1. **Plan.** Type `/grill-me` to be questioned about the idea. Without it, the agent starts small, clear work at once, and shows a one-page plan for anything bigger.
-2. **"go".** The agent saves the plan and turns it into a dsh goal, which keeps it working until the plan is done. From then on it decides everything that can be undone.
+2. **"go".** The agent saves the plan and turns it into a dsh goal, which keeps it working until the plan is done. `/implement` and `/implement-spec` do the same, after any question they must ask first. From then on it decides everything that can be undone.
 3. **Come back** to a short report: what works, what it decided for you, and what it parked because it needs you.
 
 Four things always need your yes: deleting data that the work did not create, spending money, changing the settings of a repository or an account, and publishing anything secret. While the goal runs, Factory also refuses every approval prompt for you, so nothing leaves dsh's sandbox. Prompts come back when the goal ends or you pause it.

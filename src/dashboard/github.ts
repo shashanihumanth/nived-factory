@@ -125,7 +125,14 @@ export async function readTicket(cwd: string, repository: Repository, ticket: nu
 export async function readGit(cwd: string, isIntegration: (branch: string) => boolean): Promise<LocalGit | null> {
   const git = async (...args: string[]) => (await run('git', args, options(cwd))).stdout.split('\n').filter(line => line !== '')
   try {
-    const [worktrees, branches] = await Promise.all([git('worktree', 'list', '--porcelain'), git('for-each-ref', '--format=%(refname:short)', 'refs/heads')])
+    const [worktrees, branches, history] = await Promise.all([
+      git('worktree', 'list', '--porcelain'),
+      git('for-each-ref', '--format=%(refname:short)', 'refs/heads'),
+      git('log', '-g', '--branches=ticket-*', '--format=%gD %H'),
+    ])
+    const commits = Map.groupBy(history, line => line.split('@{')[0]!)
+    // Git also lists a branch without work of its own as merged. Such a branch never left the commit it was created from.
+    const hasWork = (branch: string) => !branch.startsWith('ticket-') || new Set(commits.get(branch)?.map(line => line.split(' ').at(-1))).size > 1
     const integration = branches.find(isIntegration)
     return {
       worktrees: worktrees.flatMap((line, i) => {
@@ -135,7 +142,7 @@ export async function readGit(cwd: string, isIntegration: (branch: string) => bo
       }),
       branches,
       merged: integration !== undefined
-        ? await git('for-each-ref', '--format=%(refname:short)', `--merged=refs/heads/${integration}`, 'refs/heads')
+        ? (await git('for-each-ref', '--format=%(refname:short)', `--merged=refs/heads/${integration}`, 'refs/heads')).filter(hasWork)
         : [],
     }
   } catch {
