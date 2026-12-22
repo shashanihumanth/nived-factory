@@ -6,5 +6,5 @@
     "declaration": true
   },
   "include": ["src"],
-  "exclude": ["src/dashboard/client"]
+  "exclude": ["src/client", "src/dashboard/client"]
 }

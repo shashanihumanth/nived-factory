@@ -1,7 +1,7 @@
 /** Adds a Dashboard tab to chats that run `/implement-spec`: a live board of the tickets, the agents, GitHub and the comments. */
-import { EntryTree } from '@deepseek-ai/cordis-plugin-loader'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
+import { mountBrowserHalf } from './browser-half.ts'
 import { activityProjection } from './dashboard/activity.ts'
 import { ActivityReader, RunWatcher } from './dashboard/watcher.ts'
 
@@ -9,14 +9,6 @@ export const name = 'nived-factory-dashboard'
 export const inject = ['webServer', 'loader', 'sessions', 'sessionData', 'sessionProjections', 'sessionQuery']
 
 const ROUTE = '/nived-factory/dashboard'
-
-/**
- * dsh gives a browser half only to a row named exactly like its package, and shows such a row under the package's title.
- * This row therefore mounts that one itself: the user sees one "Dashboard" with one switch, which turns off both.
- */
-class BrowserHalf extends EntryTree {
-  override commit(): void {}
-}
 
 export async function apply(ctx: Context): Promise<void> {
   const reader = new ActivityReader(ctx, await ctx.sessionProjections.register(activityProjection))
@@ -67,7 +59,5 @@ export async function apply(ctx: Context): Promise<void> {
   }))
   ctx.effect(() => () => { for (const watcher of [...watchers.values()]) watcher.stop() })
 
-  const browserHalf = new BrowserHalf(ctx)
-  ctx.effect(() => () => { browserHalf.root.stop() })
-  await browserHalf.create({ name: 'nived-factory' })
+  await mountBrowserHalf(ctx)
 }

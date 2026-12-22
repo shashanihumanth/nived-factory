@@ -9,6 +9,8 @@
       name: nived-factory/theme
     - id: nived-factory-dashboard
       name: nived-factory/dashboard
+    - id: nived-factory-prompt-suggestions
+      name: nived-factory/prompt-suggestions
 
 - id: web
   config:
