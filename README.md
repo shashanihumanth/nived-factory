@@ -13,7 +13,7 @@ The project is at an early stage. It currently has five components:
 | Factory | A preset with everything in Standard mode, plus 28 [skills](#skills) for planning, building, reviewing and designing software |
 | Web search | Free web search through your own [SearXNG](https://docs.searxng.org) instance |
 | Web fetch | The main content of long web pages, which dsh's built-in fetch cuts short |
-| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, and a greeting by name and a character ripple on the new session page |
+| Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, a greeting by name and a character ripple on the new session page, and our character acting out a funny line, such as "Sweating binaries", while an agent works |
 | Dashboard | A live tab for `/implement-spec` runs: the tickets on a board, the agents, GitHub and the spec's comments |
 
 ## Requirements

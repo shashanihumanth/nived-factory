@@ -81,6 +81,17 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/ripple.ts` holds it.
 
+## While an agent works
+
+- **Character:** the logo's body, acting out the line beside it: it hammers a semicolon, welds brackets or feeds a hamster. It takes the place of dsh's whale tail at the end of a chat, at 30 by 20px, and grows with the text size in Settings. The row keeps its height, but on a narrow page a long line takes a second row.
+- **Scenes:** the character stands on the left, with one prop on the right and room for nothing else. Its eyes show the mood: open, squinting, happy, sleepy, stern, or behind a welding mask. A prop must be clear at real size, in light and dark.
+- **Color:** the body is `accent`. Props use only the gray `#8a8a8a`, the blue `#4f83cc` and the amber `#d19a2a`, which show on both backgrounds, with white and `#3d3d3d` for details on top of them.
+- **Words:** a short, funny line about factory work or code, then the running time: "Sweating binaries for 3s ···". Each reply starts with a random line and changes it, with its scene, about every 20 seconds. A line is two to four words, starts with an "-ing" verb, and never sounds like an error or a real status.
+- **Motion:** ten small steps a second, never smooth, because a scene can run for hours. For people who ask their system for less motion or high contrast, each line has a still picture of its scene instead.
+- Screen readers hear "Working" once, and find "Working for 3s" in place of the line. Languages other than English keep dsh's text beside the sweating character.
+
+`src/running.ts` holds it, and `src/running-scenes.ts` the lines and their scenes. To add a line, add its scene there.
+
 ## Dashboard
 
 - **Order:** what the run is and how far it got, then what needs the user, then the board at full width, then Agents, GitHub and Comments side by side, then Activity. A narrow page stacks the three parts, and the board scrolls sideways.
@@ -95,7 +106,7 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 ## What stays as dsh has it
 
-- Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting and controls above.
+- Fonts, text sizes, spacing, corners, shadows and icons, except in the greeting, the controls and the sign of a running agent above.
 - Colors that carry their own meaning: diff backgrounds, syntax highlighting, charts and file icons. Diff text in a chat uses `success` and `error`.
 
 ## Rules for new interface work

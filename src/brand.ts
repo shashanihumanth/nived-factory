@@ -2,8 +2,7 @@
 import { readFileSync } from 'node:fs'
 
 const artwork = (file: string) => readFileSync(new URL(`../brand/${file}`, import.meta.url), 'utf8')
-const dataUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
-
+export const dataUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`
 const logo = artwork('logo.svg')
 /** For the browser tab, where browsers draw one frame anyway, and for people who ask for less motion. */
 const stillLogo = logo.replace(/<style>.*<\/style>/s, '')
