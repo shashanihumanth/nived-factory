@@ -13,6 +13,7 @@ export function TicketPanel({ session, ticket, tickets, agents, onOpen, onAgent,
   const { number, column } = ticket
   const [details, setDetails] = React.useState<TicketDetails>()
   const [problem, setProblem] = React.useState<string>()
+  const [attempt, setAttempt] = React.useState(0)
   const panel = React.useRef<HTMLElement>(null)
 
   React.useEffect(() => {
@@ -22,12 +23,14 @@ export function TicketPanel({ session, ticket, tickets, agents, onOpen, onAgent,
     loadTicket(session, number, request.signal).then(setDetails, (error: Error) => { if (!request.signal.aborted) setProblem(error.message) })
     return () => { request.abort() }
     // The report arrives when the ticket moves on.
-  }, [session, number, column])
+  }, [session, number, column, attempt])
 
+  // Another ticket opened from here removes the link that had the focus.
+  React.useEffect(() => { panel.current!.focus({ preventScroll: true }) }, [number])
   React.useEffect(() => {
-    const opener = document.activeElement
-    panel.current!.focus({ preventScroll: true })
-    return () => { if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true }) }
+    const root = panel.current!.closest('.nived-dashboard')!
+    // Back to the card that opened the panel. It is a new element if it changed column since.
+    return () => { root.querySelector<HTMLElement>(`[data-ticket="${number}"]`)?.focus({ preventScroll: true }) }
   }, [])
 
   const workers = agents.filter(agent => agent.ticket === number)
@@ -55,8 +58,8 @@ export function TicketPanel({ session, ticket, tickets, agents, onOpen, onAgent,
             ))}
           </section>
         )}
-        {problem !== undefined && <p className="warn">{problem}</p>}
-        {details === undefined && problem === undefined && <p className="dim">Loading from GitHub</p>}
+        {problem !== undefined && <div role="alert"><p className="warn">This ticket could not be read. {problem}</p><button type="button" className="link" onClick={() => { setAttempt(attempt + 1) }}>Try again</button></div>}
+        {details === undefined && problem === undefined && <p className="dim" role="status">Loading from GitHub</p>}
         {details !== undefined && details.criteria.length > 0 && (
           <section>
             <h4>Acceptance criteria</h4>

@@ -162,7 +162,7 @@ When you run `/implement-spec`, a **Dashboard** tab appears beside **Trajectory*
 - **Agents:** what each one does now, for how long, with which model and how many tokens. Click one to open its chat.
 - **GitHub:** the pull request, CI, review rounds, branches and worktrees, and what is already cleaned up.
 - **Comments and activity:** the spec's latest comments, and the milestones of the run.
-- **A banner** when the run needs you: an approval or a question is waiting, the lead has stopped, or CI failed.
+- **A banner** when the run needs you: an approval or a question is waiting, the lead has stopped, or CI failed. It also says when dsh or GitHub does not answer and the page may be out of date.
 
 The tab only shows things. To steer the run, write in the chat; to answer a comment, follow its link to GitHub. If you continue a run in a new chat, both chats show the whole run.
 

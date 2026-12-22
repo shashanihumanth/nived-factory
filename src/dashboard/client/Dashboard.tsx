@@ -17,14 +17,14 @@ interface Props {
 }
 
 export function Dashboard({ session, openChat }: Props) {
-  const run = useRun(session)
+  const { run, lost } = useRun(session)
   const [open, setOpen] = React.useState<number | null>(null)
   const root = React.useRef<HTMLDivElement>(null)
   const ticket = run?.tickets.find(({ number }) => number === open)
   return (
     <div className="nived-dashboard" ref={root}>
       <style href="nived-factory-dashboard" precedence="default">{css}</style>
-      {run === undefined ? <p className="dim">Reading the run</p> : (
+      {run === undefined ? <p className="dim" role="status">{lost ? 'dsh does not answer. Trying again.' : 'Reading the run'}</p> : (
         <>
           {ticket !== undefined && (
             <PanelPlace root={root}>
@@ -32,7 +32,7 @@ export function Dashboard({ session, openChat }: Props) {
             </PanelPlace>
           )}
           <Spec run={run} session={session} />
-          <Alerts run={run} openChat={openChat} />
+          <Alerts run={run} lost={lost} openChat={openChat} />
           {run.tickets.length > 0
             ? <Board tickets={run.tickets} agents={run.agents} onOpen={setOpen} />
             : run.problem === null && <p className="dim">{run.repository === null ? 'Reading the tickets from GitHub' : 'This spec has no tickets on GitHub yet.'}</p>}
@@ -116,8 +116,9 @@ function Finale({ run, session }: { run: RunView, session: string }) {
   )
 }
 
-function Alerts({ run, openChat }: { run: RunView } & Pick<Props, 'openChat'>) {
-  const shown = run.problem === null ? run.alerts
+function Alerts({ run, lost, openChat }: { run: RunView, lost: boolean } & Pick<Props, 'openChat'>) {
+  const shown = lost ? [{ title: 'dsh does not answer, so this page may be out of date.', detail: 'It updates again once dsh is back.', session: null, url: null }]
+    : run.problem === null ? run.alerts
     : [...run.alerts, { title: run.repository === null ? 'The board, pull request and comments need GitHub.' : 'GitHub does not answer, so the board may be out of date.', detail: run.problem, session: null, url: null }]
   return (
     <div className="alerts" role="status">
@@ -170,7 +171,7 @@ function GitHub({ run: { repository, pullRequest, branches, reviewRounds } }: { 
   return (
     <section>
       <h3>GitHub {repository !== null && <a href={repository.url} target="_blank" rel="noreferrer">{repository.name}</a>}</h3>
-      <ul className="rows scroll" tabIndex={0}>
+      <ul className="rows scroll" tabIndex={0} aria-label="GitHub">
         {pullRequest !== null && row('pr', 'merge', `Pull request #${pullRequest.number}`, PULL_REQUEST[pullRequest.state][0], PULL_REQUEST[pullRequest.state][1], pullRequest.url)}
         {checks.length > 0 && row('ci', 'tick', 'CI', ci!, tone!, `${pullRequest!.url}/checks`)}
         {reviewRounds > 0 && row('review', 'review', 'Code review', count(reviewRounds, 'round'), 'dim', null)}
@@ -185,7 +186,7 @@ function Comments({ run: { comments, startedAt } }: { run: RunView }) {
   return (
     <section>
       <h3>Comments {comments.length > 0 && <span>{comments.length}</span>}</h3>
-      <div className="scroll" tabIndex={0}>
+      <div className="scroll" tabIndex={0} role="group" aria-label="Comments">
         {comments.map(({ at, url, author, html }) => (
           <Comment key={url} html={html}>
             <span className="dim">{/written by an ai agent/i.test(html) ? 'Lead' : author}, {at < startedAt ? new Date(at).toLocaleDateString() : <Elapsed from={startedAt} to={at} />}{at >= startedAt && ' in'}</span>
@@ -221,7 +222,7 @@ function Activity({ run: { events } }: { run: RunView }) {
   return (
     <section>
       <h3>Activity</h3>
-      <div className="scroll activity" tabIndex={0}>
+      <div className="scroll activity" tabIndex={0} role="group" aria-label="Activity">
         {[...days].map(([name, list]) => (
           <React.Fragment key={name}>
             {days.size > 1 && <h4>{name}</h4>}

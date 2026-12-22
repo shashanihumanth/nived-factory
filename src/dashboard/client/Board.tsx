@@ -22,6 +22,8 @@ interface State { from: number | null, lines: Line[] }
 export class Board extends React.Component<Props, State, Map<number, DOMRect>> {
   override state: State = { from: null, lines: [] }
   private readonly board = React.createRef<HTMLDivElement>()
+  /** The moving card that has the keyboard focus. */
+  private focused: number | null = null
 
   private card(ticket: number): HTMLElement | null {
     return this.board.current?.querySelector(`[data-ticket="${ticket}"]`) ?? null
@@ -30,16 +32,25 @@ export class Board extends React.Component<Props, State, Map<number, DOMRect>> {
   override getSnapshotBeforeUpdate(before: Props): Map<number, DOMRect> {
     const places = new Map<number, DOMRect>()
     if (before.tickets === this.props.tickets) return places
+    this.focused = null
     const columns = new Map(before.tickets.map(({ number, column }) => [number, column]))
     for (const { number, column } of this.props.tickets) {
       const card = columns.has(number) && columns.get(number) !== column ? this.card(number) : null
-      if (card !== null) places.set(number, card.getBoundingClientRect())
+      if (card === null) continue
+      places.set(number, card.getBoundingClientRect())
+      if (card === document.activeElement) this.focused = number
     }
     return places
   }
 
   override componentDidUpdate(before: Props, _state: State, places: Map<number, DOMRect>): void {
-    if (!reducedMotion()) for (const [ticket, place] of places) travel(this.card(ticket)!, place)
+    for (const [ticket, place] of places) {
+      const card = this.card(ticket)!
+      // A card in another column is a new element, and a hidden one cannot take the focus.
+      const land = ticket !== this.focused ? () => {} : () => { if (document.activeElement === document.body) card.focus({ preventScroll: true }) }
+      if (reducedMotion()) land()
+      else travel(card, place, land)
+    }
     if (before.tickets !== this.props.tickets && this.state.from !== null) this.link(this.state.from)
   }
 
@@ -141,7 +152,7 @@ function Footer({ ticket: { column, waitsFor, startedAt, mergedAt, failed }, age
 }
 
 /** A copy of the card flies from its old place, above the columns, which would clip the card itself. */
-function travel(card: HTMLElement, from: DOMRect): void {
+function travel(card: HTMLElement, from: DOMRect, onLand: () => void): void {
   const to = card.getBoundingClientRect()
   const list = card.parentElement!.getBoundingClientRect()
   const top = Math.min(Math.max(to.top, list.top), list.bottom - to.height)
@@ -158,6 +169,7 @@ function travel(card: HTMLElement, from: DOMRect): void {
   const land = () => {
     layer.remove()
     card.style.visibility = ''
+    onLand()
   }
   layer.animate([
     { transform: `translate(${x}px, ${y}px)` },
