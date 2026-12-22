@@ -49,6 +49,13 @@ test('keeps the whole page when main is missing or empty', async (t) => {
   }
 })
 
+test('keeps what follows elements whose names only start like clutter', async (t) => {
+  for (const tag of ['script-loader', 'style-guide', 'template-card', 'noscript-note', 'nav-bar', 'main-nav']) {
+    const content = await fetchPage(t, `<body><${tag}>x</${tag}><main><p>${article}</p><${tag}>x</${tag}><p>Last</p></main>`)
+    assert.ok(content.includes(article) && content.includes('Last'), tag)
+  }
+})
+
 test('leaves text files unchanged', async (t) => {
   const text = '# Title\n<!-- kept --> <script>kept</script>'
   assert.equal(await fetchPage(t, text, 'text/markdown'), text)

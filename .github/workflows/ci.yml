@@ -86,7 +86,8 @@ jobs:
           timeout 60 dsh web --no-open > web.log 2>&1 &
           # dsh prints components that did not activate, then its address.
           timeout 60 sh -c 'until grep -q "^dsh web: http" web.log; do sleep 1; done'
-          ! grep -A 2 '^nived-factory' web.log
+          # Not `! grep`, whose failure does not stop the step.
+          if grep -A 2 '^nived-factory' web.log; then exit 1; fi
           timeout 30 sh -c 'until grep "^preset-check:" web.log; do sleep 1; done'
           grep -q '^preset-check: ok$' web.log
       - name: Check that Factory's settings still match Standard's rows

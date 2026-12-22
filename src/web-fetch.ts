@@ -31,21 +31,23 @@ export function apply(ctx: Context): void {
   ctx.web.registerFetchProvider(provider)
 }
 
+// Tag names are matched up to their end, because pages also have elements such as <template-card> and <main-nav>.
+
 /** Elements that dsh drops anyway. An unclosed one runs to the end of the page, which also keeps matching linear. */
-const HIDDEN = /<!--[\s\S]*?(?:-->|$)|<(script|style|noscript|template)\b[\s\S]*?(?:<\/\1\s*>|$)/gi
+const HIDDEN = /<!--[\s\S]*?(?:-->|$)|<(script|style|noscript|template)(?=[\s/>])[\s\S]*?(?:<\/\1\s*>|$)/gi
 const TAG = /<[a-z][^<>]*>/gi
 /** Bulky attributes that do not affect the text. Classes that name a code block's language stay. */
 const BULK = /\s(?:class(?!=["'][^"']*(?:highlight|lang(?:uage)?)-)|data-[\w-]+|d|srcset)=(?:"[^"]*"|'[^']*')/gi
 /** Navigation menus. A match never spans the start of another menu, which keeps matching linear. */
-const MENU = /<nav\b(?:(?!<nav\b)[\s\S])*?<\/nav\s*>/gi
+const MENU = /<nav(?=[\s/>])(?:(?!<nav(?=[\s/>]))[\s\S])*?<\/nav\s*>/gi
 /** Below this much text, `<main>` is probably an empty shell, so the whole page is kept. */
 const MIN_MAIN_TEXT = 200
 
 /** Reduces a page to its title and `<main>` element, or to the whole page when it has no usable `<main>`. */
 function mainContent(html: string): string {
   const page = html.replace(HIDDEN, '').replace(TAG, tag => tag.replace(BULK, ''))
-  const start = page.search(/<main\b/i)
-  const end = [...page.matchAll(/<\/main\b/gi)].at(-1)?.index ?? -1
+  const start = page.search(/<main(?=[\s/>])/i)
+  const end = [...page.matchAll(/<\/main(?=[\s/>])/gi)].at(-1)?.index ?? -1
   if (start === -1 || end < start) return closeTags(page)
   const main = page.slice(start, end).replace(MENU, '')
   if (main.replace(TAG, '').trim().length < MIN_MAIN_TEXT) return closeTags(page)

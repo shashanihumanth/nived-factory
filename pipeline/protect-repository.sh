@@ -11,7 +11,7 @@ for name; do
 done
 
 ruleset='Protect default branch'
-url=$(git remote get-url origin) && slug=$(gh repo view "$url" --json nameWithOwner --jq .nameWithOwner) || exit 1
+slug=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || exit 1
 visibility=$(gh repo view "$slug" --json visibility --jq .visibility) || exit 1
 repo="repos/$slug"
 failed=0

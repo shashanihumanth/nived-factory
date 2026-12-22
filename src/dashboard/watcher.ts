@@ -13,6 +13,8 @@ const POLL = 15_000
 const POLL_FINISHED = 120_000
 /** An agent that finishes has just merged or posted something. */
 const POLL_AFTER_AGENT = 2_000
+/** How long a chat that could not be read counts as empty, so that a damaged one is not read again at every change. */
+const READ_AGAIN = 30_000
 /** Agents write many events a second. */
 const SETTLE = 400
 
@@ -54,6 +56,7 @@ export class ActivityReader {
     } catch (error) {
       // One damaged or deleted log must not hide the rest of the run.
       this.ctx.logger.warn(error)
+      setTimeout(() => { this.forget(id) }, READ_AGAIN).unref()
       return { activity: initial(), cwd: '' }
     }
   }
@@ -171,6 +174,11 @@ export class RunWatcher {
     this.cwd = own.cwd
     const spec = own.activity.runs.at(-1)?.spec ?? null
     if (spec !== this.spec || this.leads.length === 0) {
+      if (spec !== this.spec && this.view !== undefined) {
+        // What GitHub said is about the spec before.
+        this.github = null
+        this.poll()
+      }
       this.spec = spec
       this.leads = spec === null ? [this.session] : await this.reader.leadsOf(this.session, own.cwd, spec)
     }

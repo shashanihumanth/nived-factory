@@ -51,7 +51,9 @@ export class Board extends React.Component<Props, State, Map<number, DOMRect>> {
       if (reducedMotion()) land()
       else travel(card, place, land)
     }
-    if (before.tickets !== this.props.tickets && this.state.from !== null) this.link(this.state.from)
+    const { from } = this.state
+    // The ticket under the pointer may have left the board.
+    if (before.tickets !== this.props.tickets && from !== null) this.link(this.card(from) === null ? null : from)
   }
 
   private readonly link = (from: number | null): void => {

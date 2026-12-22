@@ -19,7 +19,7 @@ check() {
 
 [ $# = 2 ] || { sed -n '2,4s/^# //p' "$0" >&2; exit 2; }
 # Named in every call, because the report may be saved outside the repository.
-repo=$(gh repo view "$(git remote get-url origin)" --json url --jq .url)
+repo=$(gh repo view --json url --jq .url)
 if [ "$1" = --check ]; then check "$2"; exit; fi
 
 grep -q '^## What changed' "$2" || { echo "FAILED: $2 does not follow the report template in ticket-comments.md" >&2; exit 1; }
