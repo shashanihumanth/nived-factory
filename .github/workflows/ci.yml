@@ -115,5 +115,10 @@ jobs:
           for part in conversation.input.placeholder data-input-scroll conversation.session.header.utilities; do
             grep -qF -- "$part" "$chat" || { echo "dsh's chat box has no $part"; exit 1; }
           done
+          # The browser half reads these by name, so after a rename suggestions would stop, or appear while a goal runs.
+          plugins=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai
+          for state in dsh-agent-preset-registry:agentPreset dsh-goal:goal dsh-plan-mode:plan; do
+            grep -q "key: \"${state#*:}\"" "$plugins/${state%:*}/lib/index.js" || { echo "dsh has no state $state"; exit 1; }
+          done
       - name: Check that dsh fetched the Impeccable engine
         run: timeout 60 sh -c 'until ls ~/.impeccable/bin/*/impeccable 2>/dev/null; do sleep 1; done'
