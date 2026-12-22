@@ -37,8 +37,8 @@ test('declares Factory as Standard plus its own rows and withdraws it on unload'
   assert.deepEqual(
     factory.plugins.slice(2).map(({ id }) => id),
     [
-      'nived-factory-skills', 'nived-factory-pipeline', 'nived-factory-skill-reminder', 'nived-factory-screenshot',
-      'nived-factory-impeccable-engine', 'nived-factory-design-checks',
+      'nived-factory-skills', 'nived-factory-persona', 'nived-factory-pipeline', 'nived-factory-skill-reminder',
+      'nived-factory-screenshot', 'nived-factory-impeccable-engine', 'nived-factory-design-checks',
     ],
   )
 

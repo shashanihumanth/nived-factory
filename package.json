@@ -1,6 +1,6 @@
 {
   "name": "nived-factory",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "description": "Turn DeepSeek Harness into a software factory.",
   "icon": "./icons/nived-factory.svg",
   "license": "MIT",
@@ -30,6 +30,10 @@
     },
     "./preset/locale/*.json": "./locale/preset/*.json",
     "./preset/icon": "./icons/preset.svg",
+    "./persona": {
+      "types": "./lib/persona.d.ts",
+      "default": "./lib/persona.js"
+    },
     "./pipeline": {
       "types": "./lib/pipeline.d.ts",
       "default": "./lib/pipeline.js"
