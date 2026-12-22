@@ -16,7 +16,7 @@ async function open(label = 'Deep diving', options: BrowserContextOptions = {}):
   await page.clock.install()
   await page.setContent(`<style>${css}</style><script>${script}</script><body></body>`)
   await page.evaluate((label) => {
-    document.body.innerHTML = `<p>Deep diving is a sport</p><div data-chat-running>
+    document.body.innerHTML = `<p>Deep diving is a sport</p><div id="row" data-chat-running>
       <span role="status">${label}</span><span aria-hidden="true"></span>
       <span><span id="icon" aria-hidden="true"><span>whale</span><svg viewBox="0 0 16 16"></svg></span>
         <span id="text" data-shimmer="true"><span id="base">${label} for 1s ···</span><span aria-hidden="true"><span id="copy" data-shimmer-text="${label} for 1s ···"></span></span></span>
@@ -106,12 +106,26 @@ test('other languages keep the text of dsh', async () => {
 
 test('a change of language during a reply leaves nothing of ours behind', async () => {
   const page = await open()
-  assert.ok(await page.locator('#icon').getAttribute('style'))
+  assert.ok(await page.locator('#row').getAttribute('style'))
   await page.evaluate(() => { document.querySelector('#base')!.firstChild!.nodeValue = '深度求索中 ···' })
   assert.equal(await page.locator('#base').textContent(), '深度求索中 ···')
   assert.equal(await page.locator('#text').getAttribute('aria-label'), null)
   assert.equal(await page.locator('#base').getAttribute('aria-hidden'), null)
-  assert.equal(await page.locator('#icon').getAttribute('style') || null, null)
+  assert.equal(await page.locator('#row').getAttribute('style'), null)
+  await page.close()
+})
+
+test('a long line stays on a narrow page', async () => {
+  const page = await open()
+  // dsh's own layout of the row.
+  await page.addStyleTag({ content: `#row{display:flex;flex-direction:column;align-items:flex-start;width:250px;font:20px sans-serif}
+    #row>span:last-child{display:inline-flex;height:28px;min-width:0}#icon{flex:none}#text{display:inline-grid;width:max-content;max-width:100%;min-width:0}` })
+  const { shown, room } = await page.locator('#row').evaluate((row) => {
+    document.querySelector('#base')!.firstChild!.nodeValue = 'Deep diving into quite a long line for 1h 42m 38s ···'
+    const line = document.querySelector('#text')!.getBoundingClientRect()
+    return { shown: line.right, room: row.getBoundingClientRect().right }
+  })
+  assert.ok(shown <= room, `${shown} > ${room}`)
   await page.close()
 })
 

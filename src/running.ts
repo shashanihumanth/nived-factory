@@ -3,33 +3,29 @@ import { dataUrl } from './brand.ts'
 import { picture, scenes } from './running-scenes.ts'
 
 /** Runs in the page, from its source text, so it can use nothing from outside itself. */
-function follow(all: typeof scenes, draw: typeof picture): void {
+function follow(all: typeof scenes, draw: typeof picture, url: typeof dataUrl): void {
   const CHANGE_AFTER = 20_000
   /** Only dsh's English text. Other languages keep dsh's own. */
   const DSH_TEXT = /^Deep diving/
   const COPY = 'data-shimmer-text'
-  const ICON = 'span:has(>svg[viewBox="0 0 16 16"])'
-  const image = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
-  /** What we add for a line, taken away again when the language changes. */
-  const SCENE = ['--factory-scene', '--factory-still']
   const shown = new WeakMap<Element, { line: string, since: number }>()
   let last = ''
 
-  function lineFor(row: Element): string {
+  function lineFor(row: HTMLElement): string {
     const current = shown.get(row)
     if (current && Date.now() - current.since < CHANGE_AFTER) return current.line
     const others = Object.keys(all).filter(line => line !== last)
     last = others[Math.floor(Math.random() * others.length)]!
     shown.set(row, { line: last, since: Date.now() })
     const [shapes, movement] = all[last]!
-    const pictures = [draw(shapes, movement), draw(shapes)]
-    SCENE.forEach((name, i) => row.querySelector<HTMLElement>(ICON)?.style.setProperty(name, image(pictures[i]!)))
+    row.style.setProperty('--factory-scene', `url("${url(draw(shapes, movement))}")`)
+    row.style.setProperty('--factory-still', `url("${url(draw(shapes))}")`)
     return last
   }
 
   // dsh writes its text again every second. This runs after each write and before the browser draws it.
   new MutationObserver(() => {
-    for (const row of document.querySelectorAll('[data-chat-running]')) {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-chat-running]')) {
       const status = row.querySelector('[role=status]')
       if (status && DSH_TEXT.test(status.textContent)) status.firstChild!.nodeValue = 'Working'
       const text = row.querySelector('[data-shimmer]')
@@ -49,18 +45,16 @@ function follow(all: typeof scenes, draw: typeof picture): void {
         text.removeAttribute('role')
         text.removeAttribute('aria-label')
         text.firstElementChild!.removeAttribute('aria-hidden')
-        SCENE.forEach(name => row.querySelector<HTMLElement>(ICON)?.style.removeProperty(name))
+        row.removeAttribute('style')
       }
       // The copy that the light sweeps over must match the text letter by letter.
-      for (const copy of text.querySelectorAll(`[${COPY}]`)) {
-        const value = copy.getAttribute(COPY)!
-        if (DSH_TEXT.test(value)) copy.setAttribute(COPY, value.replace(DSH_TEXT, lineFor(row)))
-      }
+      const copy = text.querySelector(`[${COPY}]`)
+      if (copy && copy.getAttribute(COPY) !== node.nodeValue) copy.setAttribute(COPY, node.nodeValue!)
     }
   }).observe(document, { subtree: true, childList: true, characterData: true, attributeFilter: [COPY] })
 }
 
-export const script = `(${follow})(${JSON.stringify(scenes)},${picture})`
+export const script = `(${follow})(${JSON.stringify(scenes)},${picture},${dataUrl})`
 
 /** Shown beside the text of other languages, which has no scene of its own. */
 const [shapes, movement] = scenes['Sweating binaries']!
