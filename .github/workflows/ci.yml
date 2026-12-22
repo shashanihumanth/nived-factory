@@ -99,5 +99,14 @@ jobs:
           node -e 'import("./lib/theme.js").then(({ tokens }) => console.log(Object.values(tokens).flat().join("\n")))' > tokens.txt
           test -s tokens.txt
           while read -r token; do grep -q -- "--dsw-$token:" "$styles" || { echo "dsh has no token $token"; exit 1; }; done < tokens.txt
+      - name: Check that dsh still has the parts of a running chat that the theme replaces
+        run: |
+          plugins=$(npm root --global)/@deepseek-ai/dsh/node_modules/@deepseek-ai
+          for part in data-chat-running 'Deep diving for {duration}' 'runningWhaleStill,width:`100%`,height:`100%`,viewBox:`0 0 16 16`'; do
+            grep -qF -- "$part" "$plugins/dsh-client-ui-chat/lib/client.js" || { echo "dsh's chat has no $part"; exit 1; }
+          done
+          for part in '"data-shimmer":' '"data-shimmer-text":'; do
+            grep -qF -- "$part" "$plugins/dsh-client-ui-primitives/lib/client.js" || { echo "dsh's text has no $part"; exit 1; }
+          done
       - name: Check that dsh fetched the Impeccable engine
         run: timeout 60 sh -c 'until ls ~/.impeccable/bin/*/impeccable 2>/dev/null; do sleep 1; done'
