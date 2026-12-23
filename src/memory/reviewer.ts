@@ -55,7 +55,8 @@ export interface Operation {
 }
 
 type Block = { type: string, text?: string }
-const textOf = (content: readonly Block[]) => content.flatMap(block => block.type === 'text' && block.text ? [block.text] : []).join('\n').trim()
+/** The text of a message's blocks, without images, thinking or tool calls. */
+export const textOf = (content: readonly Block[]) => content.flatMap(block => block.type === 'text' && block.text ? [block.text] : []).join('\n').trim()
 // The end of a reply or report holds its outcome, and of a report its "Problems I hit".
 const tail = (text: string, length: number) => text.length > length ? `…${text.slice(-length)}` : text
 

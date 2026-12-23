@@ -176,13 +176,29 @@ test('the reviewer saves and updates but never deletes, and stops adding to a ne
     { action: 'update', scope: 'project', name: 'kept', body: 'Changed.' },
     { action: 'save', scope: 'project', name: 'leak', type: 'project', description: 'Key', body: 'sk-abcdefghijklmnopqrstuvwxyz' },
     { action: 'save', scope: 'project', name: 'incomplete', type: 'project' },
-  ])
+  ], store.all(cwd))
   assert.deepEqual(notices, ['Saved to project memory: Use pnpm', 'Updated project memory "kept": About kept'])
   assert.deepEqual(store.list('project', cwd).map(({ name }) => name), ['kept', 'new-one'])
 
   const nearlyFull = new MemoryStore(temporary())
   for (let i = 0; i < LIMITS.indexLines * memory.NEARLY_FULL; i++) nearlyFull.save(cwd, fact(`m${i}`))
-  assert.deepEqual(memory.applyOperations(nearlyFull, cwd, [{ action: 'save', scope: 'project', name: 'extra', type: 'project', description: 'x', body: 'y' }]), [])
+  assert.deepEqual(memory.applyOperations(nearlyFull, cwd, [{ action: 'save', scope: 'project', name: 'extra', type: 'project', description: 'x', body: 'y' }], nearlyFull.all(cwd)), [])
+})
+
+test('the reviewer never undoes a change made while it was thinking, nor updates a memory it did not see', () => {
+  const store = new MemoryStore(temporary())
+  const cwd = temporary()
+  store.save(cwd, fact('deploy-target', { body: 'Deploys go to Fly.io.' }))
+  const seen = store.all(cwd)
+  store.update(cwd, 'project', 'deploy-target', { body: 'Deploys go to Render.' })
+  store.save(cwd, fact('newer'))
+  const notices = memory.applyOperations(store, cwd, [
+    { action: 'update', scope: 'project', name: 'deploy-target', body: 'Deploys go to Fly.io, with fly deploy.' },
+    { action: 'update', scope: 'project', name: 'newer', body: 'Changed.' },
+  ], seen)
+  assert.deepEqual(notices, [])
+  assert.equal(store.get('project', cwd, 'deploy-target')?.body, 'Deploys go to Render.')
+  assert.equal(store.get('project', cwd, 'newer')?.body, 'The fact about newer.')
 })
 
 /** The memory row of the Factory preset, with the Memory component's service, in a chat at `cwd`. */
@@ -363,4 +379,34 @@ test('a long turn is reviewed every 25 steps and when compaction starts, one rev
   await wait(20)
   assert.equal(inputs.length, 2, 'the waiting triggers run as one review afterwards')
   assert.deepEqual(inputs[1].input.transcript.map(({ role }: any) => role), ['error'])
+})
+
+test('a subagent that closes without "Problems I hit" is asked once to add it', async () => {
+  const ctx = new Context()
+  const provide = (name: string, value: object) => { ctx.provide(name as never, value as never) }
+  provide(memory.SERVICE, new memory.MemoryService(new MemoryStore(temporary())))
+  provide('agents', {})
+  provide('systemPrompt', { section: () => () => {}, context: () => () => {}, getSectionOrder: () => 0 })
+  provide('tools', { register: () => () => {} })
+  await ctx.plugin(memoryAgent)
+  const agentOf = (depth: number, reply: string) => {
+    const steered: string[] = []
+    const agent = {
+      steered,
+      session: { header: { delegationDepth: depth }, snapshotEvents: () => [agentEvent(reply)] },
+      steer: (message: { content: { text: string }[] }) => { steered.push(message.content[0]!.text) },
+    }
+    return agent
+  }
+  const stop = async (agent: object, turn: number) => { await ctx.serial('agent/turn-stopping' as never, { agent, turn } as never) }
+
+  const forgetful = agentOf(1, 'Done: the tests pass.')
+  await stop(forgetful, 1)
+  await stop(forgetful, 1)
+  assert.equal(forgetful.steered.length, 1, 'once per turn, so a stubborn model cannot loop')
+  assert.match(forgetful.steered[0]!, /Problems I hit/)
+  for (const agent of [agentOf(1, 'Done.\n\n## Problems I hit\nNone'), agentOf(0, 'Done.')]) {
+    await stop(agent, 1)
+    assert.equal(agent.steered.length, 0)
+  }
 })

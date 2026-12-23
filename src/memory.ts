@@ -7,8 +7,8 @@ import type {} from '@deepseek-ai/dsh-agent-preset'
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { rank } from './memory/search.ts'
-import { operations, SYSTEM, transcript, worthReviewing, type Operation } from './memory/reviewer.ts'
-import { MemoryError, MemoryStore, SCOPES, type Scope } from './memory/store.ts'
+import { operations, SYSTEM, textOf, transcript, worthReviewing, type Operation } from './memory/reviewer.ts'
+import { MemoryError, MemoryStore, SCOPES, type Memory, type Scope } from './memory/store.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
@@ -63,8 +63,13 @@ export class MemoryService {
   }
 }
 
-/** Applies the reviewer's operations within its powers: it saves and updates, never deletes. Returns the notices. */
-export function applyOperations(store: MemoryStore, cwd: string | undefined, list: readonly Operation[]): string[] {
+/**
+ * Applies the reviewer's operations within its powers: it saves and updates, never deletes. Returns the notices.
+ * @param before - every memory as the reviewer saw it. An update of a memory that changed since then is dropped,
+ * because the reviewer built it from the old text and would undo the newer change.
+ */
+export function applyOperations(store: MemoryStore, cwd: string | undefined, list: readonly Operation[], before: readonly Memory[]): string[] {
+  const seen = new Map(before.map(memory => [`${memory.scope}/${memory.name}`, JSON.stringify(memory)]))
   const notices: string[] = []
   for (const operation of list) {
     try {
@@ -74,6 +79,8 @@ export function applyOperations(store: MemoryStore, cwd: string | undefined, lis
         const saved = store.save(cwd, { scope: operation.scope, name: operation.name, type: operation.type, description: operation.description, body: operation.body })
         notices.push(`Saved to ${saved.scope} memory: ${saved.description}`)
       } else {
+        const current = store.get(operation.scope, cwd, operation.name)
+        if (current === undefined || seen.get(`${operation.scope}/${operation.name}`) !== JSON.stringify(current)) continue
         const updated = store.update(cwd, operation.scope, operation.name, { type: operation.type, description: operation.description, body: operation.body })
         notices.push(`Updated ${updated.scope} memory "${updated.name}": ${updated.description}`)
       }
@@ -84,8 +91,6 @@ export function applyOperations(store: MemoryStore, cwd: string | undefined, lis
   }
   return notices
 }
-
-const textOf = (content: readonly { type: string, text?: string }[]) => content.flatMap(block => block.type === 'text' && block.text ? [block.text] : []).join('\n')
 
 interface ReviewState {
   /** The last event already reviewed. */
@@ -114,8 +119,9 @@ export async function apply(ctx: Context): Promise<void> {
     }
     const cwd = session.header.cwd
     const { store } = service
-    const memories = SCOPES.flatMap(scope => store.list(scope, cwd).map(memory => `${scope}: ${memory.name} (${memory.type}) — ${memory.description}`))
-    const related = rank(items.map(({ text }) => text).join('\n'), store.all(cwd), ({ name, description, body }) => `${name} ${description} ${body}`)
+    const before = store.all(cwd)
+    const memories = before.map(memory => `${memory.scope}: ${memory.name} (${memory.type}) — ${memory.description}`)
+    const related = rank(items.map(({ text }) => text).join('\n'), before, ({ name, description, body }) => `${name} ${description} ${body}`)
       .slice(0, RELATED).map(({ document: { scope, name, type, description, body } }) => ({ scope, name, type, description, body }))
     const input = {
       today: new Date().toISOString().slice(0, 10),
@@ -139,7 +145,7 @@ export async function apply(ctx: Context): Promise<void> {
       answer.push(chunk)
     }
     if (answer.finish.kind !== 'stop') return
-    for (const notice of applyOperations(store, cwd, operations(textOf(answer.blocks() as { type: string, text?: string }[])))) service.notify(session.id, notice)
+    for (const notice of applyOperations(store, cwd, operations(textOf(answer.blocks() as { type: string, text?: string }[])), before)) service.notify(session.id, notice)
     state.reviewed = last
   }
 

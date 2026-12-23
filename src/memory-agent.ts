@@ -10,6 +10,7 @@ import type { Session } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools'
 import { SERVICE, type MemoryService } from './memory.ts'
+import { textOf } from './memory/reviewer.ts'
 import { rank } from './memory/search.ts'
 import { MemoryError, SCOPES, TYPES, type Memory, type Scope } from './memory/store.ts'
 
@@ -56,6 +57,20 @@ export function apply(ctx: Context): void {
     return `<memory-index>\n${parts.join('\n\n')}\n</memory-index>`
   } })
 
+  // Measured: a subagent left the section out although its prompt asked for it, so its closing reply is checked.
+  const asked = new WeakMap<object, number>()
+  ctx.on('agent/turn-stopping', ({ agent, turn }) => {
+    if (service() === undefined || !isSubagent(agent.session) || asked.get(agent) === turn) return
+    const reply = agent.session.snapshotEvents().findLast(event => event.type === 'assistant/message')
+    const text = reply?.type === 'assistant/message' ? textOf(reply.data.message.content) : ''
+    if (text === '' || /problems i hit/i.test(text)) return
+    asked.set(agent, turn)
+    agent.steer(createUserMessage({
+      content: [{ type: 'text', text: 'Repeat your final report with a "Problems I hit" section at the end: each problem you ran into while working, its cause, the fix, and what to do differently next time, or "None".' }],
+      source: { kind: 'nived-factory-memory', form: 'instructions' },
+    }))
+  })
+
   // Prepended so that notices and recalled memories come after the user's message and what other plugins add to it.
   ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
     const decision = await next()
@@ -66,9 +81,7 @@ export function apply(ctx: Context): void {
       content: [{ type: 'text', text: `[memory] ${text}` }],
       source: { kind: 'nived-factory-memory', form: 'notice', summary: text.slice(0, 160) },
     }))
-    const query = messages.flatMap(({ source, content }) => source.kind === 'user'
-      ? content.flatMap(block => block.type === 'text' ? [block.text] : [])
-      : []).join('\n')
+    const query = messages.filter(({ source }) => source.kind === 'user').map(({ content }) => textOf(content)).join('\n')
     if (query !== '') {
       const seen = memory.recalled.get(session.id) ?? new Set<string>()
       const ranked = rank(query, memory.store.all(session.header.cwd), ({ name: memoryName, description, body }) => `${memoryName} ${description} ${body}`)
