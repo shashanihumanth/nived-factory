@@ -1,6 +1,6 @@
 /** Memory files on disk: one Markdown file per memory and a `MEMORY.md` index for each scope, kept in step on every change. */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { findSecret } from './secrets.ts'
 
@@ -18,6 +18,8 @@ export interface Memory {
 }
 
 export const LIMITS = { indexLines: 200, indexBytes: 25_000, fileBytes: 4_096, descriptionLength: 200 }
+/** From this share of a scope's limits, the reviewer folds new facts into existing memories instead of adding. */
+export const NEARLY_FULL = 0.8
 const INDEX = 'MEMORY.md'
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -67,6 +69,7 @@ export function parse(scope: Scope, text: string): Memory | undefined {
 
 export class MemoryStore {
   readonly #roots = new Map<string, string>()
+  readonly #watchers = new Set<(folder: string) => void>()
   readonly root: string
 
   /** @param root - the folder that holds every scope, under dsh's data folder. */
@@ -77,10 +80,25 @@ export class MemoryStore {
   /** The folder of a scope, as seen from a chat's working folder. A chat without one has no project memory. */
   folder(scope: Scope, cwd: string | undefined): string | undefined {
     if (scope === 'user') return join(this.root, 'user')
-    if (cwd === undefined) return undefined
+    return cwd === undefined ? undefined : join(this.root, 'projects', projectKey(this.project(cwd)))
+  }
+
+  /** The project's own folder, for a chat that works in `cwd`. */
+  project(cwd: string): string {
     let project = this.#roots.get(cwd)
     if (project === undefined) this.#roots.set(cwd, project = projectRoot(cwd))
-    return join(this.root, 'projects', projectKey(project))
+    return project
+  }
+
+  /** Calls `listener` with a scope's folder after each change made through this store. Returns a function that stops it. */
+  watch(listener: (folder: string) => void): () => void {
+    this.#watchers.add(listener)
+    return () => { this.#watchers.delete(listener) }
+  }
+
+  /** When a memory last changed, or 0 when its file has just gone. */
+  changedAt(scope: Scope, cwd: string | undefined, name: string): number {
+    return statSync(join(this.folder(scope, cwd)!, `${name}.md`), { throwIfNoEntry: false })?.mtimeMs ?? 0
   }
 
   list(scope: Scope, cwd: string | undefined): Memory[] {
@@ -141,12 +159,15 @@ export class MemoryStore {
     return next
   }
 
-  delete(cwd: string | undefined, scope: Scope, name: string): void {
+  /** Returns the memory it deleted. */
+  delete(cwd: string | undefined, scope: Scope, name: string): Memory {
     const existing = this.list(scope, cwd)
-    if (!existing.some(memory => memory.name === name)) throw new MemoryError(`There is no ${scope} memory named "${name}".`)
+    const deleted = existing.find(memory => memory.name === name)
+    if (deleted === undefined) throw new MemoryError(`There is no ${scope} memory named "${name}".`)
     const folder = this.folder(scope, cwd)!
     rmSync(join(folder, `${name}.md`))
-    this.#writeIndex(folder, existing.filter(memory => memory.name !== name))
+    this.#writeIndex(folder, existing.filter(memory => memory !== deleted))
+    return deleted
   }
 
   #check(memory: Memory): Memory {
@@ -181,6 +202,7 @@ export class MemoryStore {
 
   #writeIndex(folder: string, all: Memory[]): void {
     writeAtomic(join(folder, INDEX), all.length === 0 ? '' : `${all.map(indexLine).sort().join('\n')}\n`)
+    for (const listener of this.#watchers) listener(folder)
   }
 }
 

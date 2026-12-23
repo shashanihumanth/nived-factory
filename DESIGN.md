@@ -104,6 +104,16 @@ How Nived Factory looks inside dsh. This covers the plugin's own look only. Apps
 
 `src/dashboard/client/` holds it.
 
+## Memory tab
+
+- **Order:** the project and its number of memories with a search, a warning when memory is nearly full, then the list beside the open memory, and at the end what memory did in this chat, closed at first. The list and the open memory scroll on their own above the message box. On a page under 700px the open memory takes the place of the list, with a way back.
+- **List:** grouped as "How to work", "Project", "People" and "References", newest change first. A row is the memory's description, at most two lines, and its age. The memory's name shows only in the open memory.
+- **Surfaces:** the open memory is on `panel` without a border, and its row has the `hover` fill. Its text is dsh's own Markdown at 14px, at most 68 characters wide. Its code blocks take `background`, because their usual color is `panel` too.
+- **Color:** `warning` marks a nearly full memory and a deleted one, always with words. `accent-text` is for links and focus only.
+- **Changes:** an open memory changes in place. If it is deleted, its text stays, marked "Deleted", until another one is opened.
+
+`src/memory/client/` holds it, and `src/client/view.css` what it shares with the dashboard.
+
 ## Prompt suggestion
 
 - **Text:** the color and size of dsh's own hint, on one line that ends in "…" when it is too long.

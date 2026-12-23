@@ -210,10 +210,11 @@ Factory chats remember what earlier chats learned: your decisions, corrections, 
 - **How Veda uses it:** each chat starts with the index of both scopes. Each of your messages also brings in up to three memories whose text best matches it, found by a local keyword search. Veda reads, saves, updates and deletes memories with the `memory` tool, and deletes one when you ask her to forget it.
 - **The reviewer:** after each finished reply, a short extra request to the chat's own model, at its lowest thinking level, reads what was new: your messages, Veda's replies, subagent reports and the error text of failed tool calls, never other tool output or file contents. It saves or updates what a later chat would need, and never deletes. In a long turn, such as an unattended `/implement-spec` run, it also runs every 25 steps and when dsh starts compacting the chat. Turns with only Veda talking cost nothing.
 - **Subagents:** they can read memory but not change it. Each ends its report with "Problems I hit", which the reviewer turns into memories, so later agents avoid the same problems.
-- **What you see:** every change by the reviewer shows as a one-line notice in the chat at its next step; Veda's own changes show as her tool calls.
+- **What you see:** every change by the reviewer shows as a one-line notice in the chat at its next step; Veda's own changes show as her tool calls. The **Memory** tab shows them all in one place.
+- **The Memory tab:** every main Factory chat has it, beside **Trajectory**. It lists the project's memories by type, with a search, and shows the one you open. It follows changes as they happen and only shows: to change a memory, tell Veda. **In this chat** lists what was recalled, saved, updated and deleted here, user memories included; the reviewer's changes join it with your next message. User memories are not in the list. A file that you edit by hand shows after you open the tab again.
 - **Limits:** a memory is at most 4 KB, and each scope holds at most 200 memories or 25 KB of index. From 80%, the reviewer folds new facts into existing memories instead of adding; when a scope is full, saving fails until memories are merged or deleted. Anything that looks like a key, token or password is refused, not stored.
 
-The reviewer is a model and can save something unneeded or miss something: say "forget that" or "remember this" in the chat. When you switch the component off, the files stay, and Factory chats neither read nor change them.
+The reviewer is a model and can save something unneeded or miss something: say "forget that" or "remember this" in the chat. When you switch the component off, the files stay, and Factory chats neither read nor change them. A page that is already open keeps the Memory tab until you reload it.
 
 ## Choosing another provider
 
@@ -232,14 +233,14 @@ Restart dsh after a build to load the new code.
 | Path | Contents |
 |---|---|
 | `cordis.patch.yml` | The component rows that dsh loads |
-| `src/` | One module for each component. `src/client/` and `src/dashboard/client/` run in the browser, and `scripts/build-client.mjs` packs them |
+| `src/` | One module for each component. `src/client/`, `src/dashboard/client/` and `src/memory/client/` run in the browser, and `scripts/build-client.mjs` packs them |
 | `pipeline/` | The delivery rules: `delivery.md` and `safety.md` for every session (subagents get only `safety.md`), `skills/` for the skill with the same name, and files that agents open when they need them |
 | `skills/`, `licenses/` | Skills for Factory sessions and their licences, written by `scripts/update-skills.sh` |
 | `locale/`, `icons/` | Titles, descriptions, and icons shown in **Plugins** |
 | `brand/` | The logo and name shown in the sidebar and browser tab, and the font of the greeting |
 | `docs/` | The plugin page's detail document, and the smooth logo for this page |
 | `PRODUCT.md` | What the plugin is, who it is for, and what future work must keep |
-| `DESIGN.md` | The theme's colors, the look of the dashboard, and the rules for interface work |
+| `DESIGN.md` | The theme's colors, the look of the dashboard and the Memory tab, and the rules for interface work |
 
 To add a component, create `src/<component>.ts`, export it from `package.json` with its locale and icon, and add its row to `cordis.patch.yml`. Skills, prompts, tools and hooks belong in the Factory preset instead, as plugin rows in `src/preset.ts`.
 
