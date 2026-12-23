@@ -2,7 +2,7 @@
 
 A fresh reviewer judges the finished interface from its screenshots. It catches what tests and code review cannot: a bland or broken look, and drift from what the user chose.
 
-1. **Screenshots.** Take them again from the merged or finished code, as `screenshots.md` describes: each main view at both sizes, plus the states that matter, such as empty, error and dark mode. Open each one to confirm that it shows the right view.
+1. **Screenshots.** Take them again from the merged or finished code, as `screenshots.md` describes: each main view at both sizes (desktop only when `screenshots.md` says so), plus the states that matter, such as empty, error and dark mode. Open each one to confirm that it shows the right view.
 2. **Reviewer.** Start a fresh subagent that has not seen the work, never a fork. Its model must be able to open images. Give it this brief, with full paths:
    - Read `../skills/impeccable/reference/degraded/finish-reviewer.md`, from the folder of this file, and follow it. Ignore its opening paragraph: you are the separate reviewer. Change no files.
    - The user's request or the spec, and `PRODUCT.md`.

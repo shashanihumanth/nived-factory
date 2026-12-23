@@ -4,6 +4,7 @@ Frontend work shows its result as images in the pull request's Evidence section 
 
 1. Create the folder `$(git rev-parse --path-format=absolute --git-common-dir)/factory/<branch>`. Git never tracks it, and the sandbox allows writing there.
 2. Run the app with test data only, and capture each changed view with the `screenshot` tool into `<folder>/<view>/after`. It saves `desktop.png` (1440x900) and `mobile.png` (390x844), so give each view, and its before and after, a folder of its own. Use its `steps` for a view that needs a click or typing first. It needs no approval.
+   - **Desktop only:** when `PRODUCT.md` or `DESIGN.md` sets a minimum width above 390px, pass `sizes: ["desktop"]`, leave the mobile rows out, and write "Desktop only: minimum width <n>px" above the table. A mobile shot would show only the left edge of the page.
 3. Capture "before" into `<folder>/<view>/before`, from the commit the branch started at. Do it before you change the view. For a view that did not exist, write "New" instead.
 4. Open each image and confirm that it shows the change, not an error page or a loading state.
 5. Write the body to a file in the same folder, with the images referenced by their path from that file in this table:
