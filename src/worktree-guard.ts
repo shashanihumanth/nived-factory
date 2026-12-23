@@ -16,7 +16,7 @@ export const inject = ['workingDirectory']
 const run = promisify(execFile)
 
 /** The worktree that `directory` is in, or null when it is in a main checkout or no repository. */
-export async function linkedWorktree(directory: string): Promise<string | null> {
+async function linkedWorktree(directory: string): Promise<string | null> {
   try {
     const { stdout } = await run('git', ['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--show-toplevel'], { cwd: directory })
     const [gitDir, commonDir, top] = stdout.trim().split('\n')
