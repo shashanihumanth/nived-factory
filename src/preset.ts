@@ -27,6 +27,7 @@ const factoryPlugins: PresetConfig['plugins'] = [
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },
   { id: 'nived-factory-design-checks', name: 'nived-factory/design-checks' },
+  { id: 'nived-factory-memory-agent', name: 'nived-factory/memory-agent' },
 ]
 
 /** Settings that the packaged skills and the delivery rules need on Standard's own rows. */

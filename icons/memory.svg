@@ -1,0 +1,8 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#nived-factory-memory-card)" fill-opacity="0.85" />
+  <path d="M13 12.5h8.5a1.5 1.5 0 0 1 1.5 1.5v10.5l-2.5-1.8l-2.5 1.8V12.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 12.5v11" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <defs>
+    <linearGradient id="nived-factory-memory-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#F0A58B" /><stop offset="1" stop-color="#C56141" /></linearGradient>
+  </defs>
+</svg>

@@ -6,7 +6,7 @@
 
 Nived Factory is a plugin that turns [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh) into a software factory. It is one bundle made of separate components, and you can switch each one on or off in **Plugins**.
 
-The project is at an early stage. It currently has six components:
+The project is at an early stage. It currently has seven components:
 
 | Component | What it adds |
 |---|---|
@@ -16,6 +16,7 @@ The project is at an early stage. It currently has six components:
 | Factory theme | Neutral grays with a coral accent, in light and dark mode, the Nived Factory logo and name, a simpler New Session row and message buttons, a greeting by name and a character ripple on the new session page, and our character acting out a funny line, such as "Sweating binaries", while an agent works |
 | Dashboard | A live tab for `/implement-spec` runs: the tickets on a board, the agents, GitHub and the spec's comments |
 | Prompt suggestions | Your likely next message as grey text in the empty chat box, after each reply in a Factory chat |
+| Memory | A memory for Factory chats that lasts between chats: decisions, lessons and your preferences |
 
 ## Requirements
 
@@ -200,6 +201,19 @@ After a reply in a Factory chat, the empty chat box shows your likely next messa
 - **How long it lasts:** until you send a message, also when you reload the page or switch chats. It is not saved in the chat, so it is gone after dsh restarts.
 
 When you switch the component off, a suggestion that is already on screen goes away after you reload the page.
+
+## Memory
+
+Factory chats remember what earlier chats learned: your decisions, corrections, lessons from failures, and how you like to work. Each memory is a short Markdown file with a one-line description, kept privately in dsh's data folder, never in your repository.
+
+- **Two scopes:** project memory belongs to one repository and is shared by all its worktrees; a folder outside git has its own. User memory holds facts about you and is shared by every project. Files are in `~/.dsh/data/nived-factory-memory/` (or under `$DSH_HOME`), one folder per scope, each with a `MEMORY.md` index. You can read, edit or delete them by hand.
+- **How Veda uses it:** each chat starts with the index of both scopes. Each of your messages also brings in up to three memories whose text best matches it, found by a local keyword search. Veda reads, saves, updates and deletes memories with the `memory` tool, and deletes one when you ask her to forget it.
+- **The reviewer:** after each finished reply, a short extra request to the chat's own model, at its lowest thinking level, reads what was new: your messages, Veda's replies, subagent reports and the error text of failed tool calls, never other tool output or file contents. It saves or updates what a later chat would need, and never deletes. In a long turn, such as an unattended `/implement-spec` run, it also runs every 25 steps and when dsh starts compacting the chat. Turns with only Veda talking cost nothing.
+- **Subagents:** they can read memory but not change it. Each ends its report with "Problems I hit", which the reviewer turns into memories, so later agents avoid the same problems.
+- **What you see:** every change by the reviewer shows as a one-line notice in the chat at its next step; Veda's own changes show as her tool calls.
+- **Limits:** a memory is at most 4 KB, and each scope holds at most 200 memories or 25 KB of index. From 80%, the reviewer folds new facts into existing memories instead of adding; when a scope is full, saving fails until memories are merged or deleted. Anything that looks like a key, token or password is refused, not stored.
+
+The reviewer is a model and can save something unneeded or miss something: say "forget that" or "remember this" in the chat. When you switch the component off, the files stay, and Factory chats neither read nor change them.
 
 ## Choosing another provider
 
