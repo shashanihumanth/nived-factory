@@ -11,7 +11,7 @@ import { createUserMessage, type MessageSourceMap } from '@deepseek-ai/dsh-llm'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import * as memory from '../src/memory.ts'
 import * as memoryAgent from '../src/memory-agent.ts'
-import { operations, transcript, worthReviewing } from '../src/memory/reviewer.ts'
+import { operations, problemsSection, transcript, worthReviewing } from '../src/memory/reviewer.ts'
 import { rank } from '../src/memory/search.ts'
 import { findSecret } from '../src/memory/secrets.ts'
 import { LIMITS, MemoryError, MemoryStore, parse, projectKey, type Memory } from '../src/memory/store.ts'
@@ -274,6 +274,7 @@ test('a user message recalls the closest memories once, and queued notices appea
 
 /** The Memory component in a dsh whose model answers with `answer`, and one chat it can emit events for. */
 async function component(answer: (input: any) => Promise<string>, { preset = 'factory', origin = 'user' } = {}) {
+  const sessions: Record<string, { events: SessionEvent[], session: object }> = {}
   const home = temporary()
   const cwd = temporary()
   const events: SessionEvent[] = []
@@ -303,7 +304,13 @@ async function component(answer: (input: any) => Promise<string>, { preset = 'fa
     events.push(event)
     ctx.emit('session/event' as never, session as never, event as never)
   }
-  return { ctx, service, cwd, inputs, emit }
+  /** Events of a subagent chat started by `parent`. */
+  const emitSubagent = (id: string, parent: string, event: SessionEvent) => {
+    const chat = sessions[id] ??= { events: [], session: { id, header: { origin: 'subagent', parentSession: parent, cwd }, snapshotEvents: () => sessions[id]!.events } }
+    chat.events.push(event)
+    ctx.emit('session/event' as never, chat.session as never, event as never)
+  }
+  return { ctx, service, cwd, inputs, emit, emitSubagent }
 }
 
 const save = (name: string) => JSON.stringify({ operations: [{ action: 'save', scope: 'project', name, type: 'feedback', description: `Rule ${name}`, body: 'Body.' }] })
@@ -409,4 +416,33 @@ test('a subagent that closes without "Problems I hit" is asked once to add it', 
     await stop(agent, 1)
     assert.equal(agent.steered.length, 0)
   }
+})
+
+test('the "Problems I hit" section is read from the subagent\'s own reply, also when it is nested', () => {
+  assert.equal(problemsSection('Done.\n\n**Problems I hit:** vitest hung; use --run.'), 'vitest hung; use --run.')
+  assert.equal(problemsSection('Done.\n\n## Problems I hit\n- port taken\n- fixed with PORT=3100'), '- port taken\n- fixed with PORT=3100')
+  for (const reply of ['Done.', 'Done.\n\nProblems I hit: None', 'Done.\n\n**Problems I hit:**\n**None.**', 'Problems I hit:']) assert.equal(problemsSection(reply), undefined, reply)
+})
+
+test('a subagent\'s problems reach the main chat\'s next review, even when its closing reply never reached the main chat', async () => {
+  const { inputs, emit, emitSubagent } = await component(async () => '{"operations": []}')
+  emit(ev('turn/start', {}))
+  emit(userEvent('Build ticket 12 with a subagent'))
+  emitSubagent('child', 'chat', ev('turn/start', {}))
+  emitSubagent('grandchild', 'child', ev('turn/start', {}))
+  emitSubagent('grandchild', 'child', agentEvent('Done.\n\nProblems I hit:\n- vitest hung in watch mode; ran it with --run.'))
+  emitSubagent('grandchild', 'child', ev('turn/end', { reason: { kind: 'completed' } }))
+  emitSubagent('child', 'chat', agentEvent('Done.\n\nProblems I hit: None'))
+  emitSubagent('child', 'chat', ev('turn/end', { reason: { kind: 'completed' } }))
+  await wait(10)
+  assert.equal(inputs.length, 0, 'subagent chats are not reviewed themselves')
+  emit(ev('turn/end', { reason: { kind: 'completed' } }))
+  await wait(20)
+  assert.deepEqual(inputs[0].input.transcript.map(({ role }: any) => role), ['subagent', 'user'])
+  assert.match(inputs[0].input.transcript[0].text, /vitest hung/)
+  emit(ev('turn/start', {}))
+  emit(userEvent('Next'))
+  emit(ev('turn/end', { reason: { kind: 'completed' } }))
+  await wait(20)
+  assert.deepEqual(inputs[1].input.transcript.map(({ role }: any) => role), ['user'], 'a report is reviewed once')
 })

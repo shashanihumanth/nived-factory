@@ -7,7 +7,7 @@ import type {} from '@deepseek-ai/dsh-agent-preset'
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { rank } from './memory/search.ts'
-import { operations, SYSTEM, textOf, transcript, worthReviewing, type Operation } from './memory/reviewer.ts'
+import { operations, problemsSection, SYSTEM, textOf, transcript, worthReviewing, type Operation, type TranscriptItem } from './memory/reviewer.ts'
 import { MemoryError, MemoryStore, SCOPES, type Memory, type Scope } from './memory/store.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
@@ -34,6 +34,7 @@ export const STEPS_PER_REVIEW = 25
 /** From this share of a scope's limits, the reviewer folds new facts into existing memories instead of adding. */
 export const NEARLY_FULL = 0.8
 const RELATED = 5
+const MAX_REPORTS = 8
 
 /** What the preset's memory row and this component share. */
 export class MemoryService {
@@ -105,16 +106,27 @@ export async function apply(ctx: Context): Promise<void> {
   const service = new MemoryService(new MemoryStore(dshPath('data', 'nived-factory-memory')))
   ctx.provide(SERVICE, service)
   const states = new Map<Session, ReviewState>()
+  /** The main chat of each subagent chat, nested ones included. */
+  const mainOf = new Map<string, string>()
+  /** Subagents' "Problems I hit" sections, by main chat, waiting for its next review. */
+  const reports = new Map<string, TranscriptItem[]>()
   const stop = new AbortController()
   ctx.effect(() => () => stop.abort())
 
   async function review(session: Session, state: ReviewState): Promise<void> {
     const events = session.snapshotEvents()
     const last = events.at(-1)?.seq ?? state.reviewed
-    const items = transcript(events, state.reviewed)
+    const waiting = reports.get(session.id) ?? []
+    // Many parallel subagents between two reviews must not make one unbounded request: the latest reports win.
+    const items = [...waiting.slice(-MAX_REPORTS), ...transcript(events, state.reviewed)]
+    const taken = waiting.length
+    const done = () => {
+      state.reviewed = last
+      reports.get(session.id)?.splice(0, taken)
+    }
     const route = session.requestHeader()?.config
     if (!worthReviewing(items) || route === undefined) {
-      state.reviewed = last
+      done()
       return
     }
     const cwd = session.header.cwd
@@ -146,7 +158,7 @@ export async function apply(ctx: Context): Promise<void> {
     }
     if (answer.finish.kind !== 'stop') return
     for (const notice of applyOperations(store, cwd, operations(textOf(answer.blocks() as { type: string, text?: string }[])), before)) service.notify(session.id, notice)
-    state.reviewed = last
+    done()
   }
 
   /** Starts a review, or asks the running one to go again when it ends, so that one chat never has two at once. */
@@ -170,7 +182,18 @@ export async function apply(ctx: Context): Promise<void> {
     const type = event.type as string
     // Compaction drops recalled memories from the chat's context, so they may be recalled again.
     if (type === 'compaction/end') service.recalled.delete(session.id)
-    if (session.header.origin === 'subagent' || ctx.agentPresets.presetForSession(session) !== 'factory') return
+    if (ctx.agentPresets.presetForSession(session) !== 'factory') return
+    if (session.header.origin === 'subagent') {
+      const parent = session.header.parentSession
+      if (parent === undefined) return
+      const main = mainOf.get(parent) ?? parent
+      mainOf.set(session.id, main)
+      if (event.type !== 'turn/end' || event.data.reason.kind !== 'completed') return
+      const reply = session.snapshotEvents().findLast(each => each.type === 'assistant/message')
+      const problems = reply?.type === 'assistant/message' ? problemsSection(textOf(reply.data.message.content)) : undefined
+      if (problems !== undefined) reports.set(main, [...reports.get(main) ?? [], { role: 'subagent', text: `Problems I hit: ${problems}` }])
+      return
+    }
     let state = states.get(session)
     if (state === undefined) {
       if (event.type !== 'turn/start') return
@@ -187,6 +210,8 @@ export async function apply(ctx: Context): Promise<void> {
   }, { global: true })
   ctx.on('session/disposed', (session: Session) => {
     states.delete(session)
+    mainOf.delete(session.id)
+    reports.delete(session.id)
     service.forget(session.id)
   }, { global: true })
 }

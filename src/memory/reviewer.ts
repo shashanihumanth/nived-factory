@@ -88,6 +88,17 @@ export function transcript(events: readonly SessionEvent[], after: number): Tran
   return items.slice(first)
 }
 
+/**
+ * The "Problems I hit" section of a subagent's closing reply, or undefined when it has none or says "None".
+ * Read from the subagent's own chat, because a subagent that reports with `send_message` first never sends its
+ * closing reply to the main chat.
+ */
+export function problemsSection(reply: string): string | undefined {
+  const section = /problems i hit[*_:#\s]*([\s\S]*)$/i.exec(reply)?.[1]?.trim()
+  if (section === undefined || section === '' || /^none\b[.!]?$/i.test(section.replace(/[*_]/g, '').trim())) return undefined
+  return section.slice(0, LENGTHS.report)
+}
+
 /** Whether a transcript can hold anything to keep: something the user said, a subagent report, or a failure. */
 export const worthReviewing = (items: readonly TranscriptItem[]) => items.some(({ role }) => role !== 'agent')
 
