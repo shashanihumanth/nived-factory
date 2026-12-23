@@ -14,7 +14,7 @@ import * as memoryAgent from '../src/memory-agent.ts'
 import { operations, problemsSection, transcript, worthReviewing } from '../src/memory/reviewer.ts'
 import { rank } from '../src/memory/search.ts'
 import { findSecret } from '../src/memory/secrets.ts'
-import { LIMITS, MemoryError, MemoryStore, parse, projectKey, type Memory } from '../src/memory/store.ts'
+import { LIMITS, MemoryError, MemoryStore, NEARLY_FULL, parse, projectKey, type Memory } from '../src/memory/store.ts'
 
 const temporary = () => realpathSync(mkdtempSync(join(tmpdir(), 'nived-memory-')))
 const fact = (name: string, extra: Partial<Memory> = {}): Memory => ({ scope: 'project', name, type: 'project', description: `About ${name}`, body: `The fact about ${name}.`, ...extra })
@@ -177,11 +177,11 @@ test('the reviewer saves and updates but never deletes, and stops adding to a ne
     { action: 'save', scope: 'project', name: 'leak', type: 'project', description: 'Key', body: 'sk-abcdefghijklmnopqrstuvwxyz' },
     { action: 'save', scope: 'project', name: 'incomplete', type: 'project' },
   ], store.all(cwd))
-  assert.deepEqual(notices, ['Saved to project memory: Use pnpm', 'Updated project memory "kept": About kept'])
+  assert.deepEqual(notices.map(({ text: line }) => line), ['Saved to project memory: Use pnpm', 'Updated project memory "kept": About kept'])
   assert.deepEqual(store.list('project', cwd).map(({ name }) => name), ['kept', 'new-one'])
 
   const nearlyFull = new MemoryStore(temporary())
-  for (let i = 0; i < LIMITS.indexLines * memory.NEARLY_FULL; i++) nearlyFull.save(cwd, fact(`m${i}`))
+  for (let i = 0; i < LIMITS.indexLines * NEARLY_FULL; i++) nearlyFull.save(cwd, fact(`m${i}`))
   assert.deepEqual(memory.applyOperations(nearlyFull, cwd, [{ action: 'save', scope: 'project', name: 'extra', type: 'project', description: 'x', body: 'y' }], nearlyFull.all(cwd)), [])
 })
 
@@ -257,13 +257,16 @@ test('a user message recalls the closest memories once, and queued notices appea
   const { service, cwd, step } = await agentRow()
   service.store.save(cwd, fact('deploy-steps', { description: 'How to deploy to staging', body: 'Run the staging deploy script.' }))
   service.store.save(cwd, fact('persona', { description: 'Veda voice', body: 'Dry humour.' }))
-  service.notify('chat', 'Saved to project memory: Use pnpm')
+  const entry = { at: 5, action: 'saved' as const, scope: 'project' as const, name: 'use-pnpm', description: 'Use pnpm' }
+  service.notify('chat', { text: 'Saved to project memory: Use pnpm', entry })
 
   const first = await step([userMessage('please deploy to staging')])
   assert.ok(first.kind !== 'reject')
   const [, notice, recall] = first.messages
-  assert.deepEqual(notice?.source, { kind: 'nived-factory-memory', form: 'notice', summary: 'Saved to project memory: Use pnpm' })
+  assert.deepEqual(notice?.source, { kind: 'nived-factory-memory', form: 'notice', summary: 'Saved to project memory: Use pnpm', memories: [entry] })
   assert.match(JSON.stringify(recall?.content), /deploy-steps/)
+  const { memories } = recall!.source as { memories: { action: string, name: string }[] }
+  assert.deepEqual(memories.map(({ action, name }) => [action, name]), [['recalled', 'deploy-steps']])
   assert.doesNotMatch(JSON.stringify(recall?.content), /persona/)
 
   const again = await step([userMessage('deploy to staging again')])
@@ -327,7 +330,9 @@ test('after a finished turn the reviewer saves what the turn taught, with a noti
   assert.equal(inputs[0].options.purpose, 'memory-review')
   assert.deepEqual(inputs[0].input.transcript.map(({ role }: any) => role), ['user', 'agent'])
   assert.deepEqual(service.store.list('project', cwd).map(({ name }) => name), ['use-pnpm'])
-  assert.deepEqual(service.take('chat'), ['Saved to project memory: Rule use-pnpm'])
+  const [notice] = service.take('chat')
+  assert.equal(notice?.text, 'Saved to project memory: Rule use-pnpm')
+  assert.deepEqual({ ...notice.entry, at: 0 }, { at: 0, action: 'saved', scope: 'project', name: 'use-pnpm', description: 'Rule use-pnpm' })
 
   // The next review starts where the last one ended.
   emit(ev('turn/start', {}))

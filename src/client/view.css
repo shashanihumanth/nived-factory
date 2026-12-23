@@ -1,0 +1,43 @@
+/* The base of the plugin's own tabs: dsh's colors, text sizes and plain elements. */
+:is(.nived-dashboard, .nived-memory) {
+  --bg: var(--dsw-alias-bg-base);
+  --panel-fill: var(--dsw-alias-bg-module-platform);
+  --raised: var(--dsw-alias-bg-layer-3);
+  --hover: var(--dsw-alias-interactive-bg-hover-solid);
+  --border: var(--dsw-alias-border-l2);
+  --text: var(--dsw-alias-label-primary);
+  /* dsh's own light colors are too faint for small text. The cap leaves those of the Factory theme as they are. */
+  --muted: light-dark(oklch(from var(--dsw-alias-label-tertiary) min(l, .52) c h), var(--dsw-alias-label-tertiary));
+  --accent: var(--dsw-alias-brand-primary);
+  --link: light-dark(oklch(from var(--dsw-alias-link) min(l, .52) c h), var(--dsw-alias-link));
+  --ok: light-dark(oklch(from var(--dsw-alias-state-success-primary) min(l, .52) c h), var(--dsw-alias-state-success-primary));
+  --warn: light-dark(oklch(from var(--dsw-alias-state-warn-primary) min(l, .52) c h), var(--dsw-alias-state-warn-primary));
+  --error: light-dark(oklch(from var(--dsw-alias-state-error-primary) min(l, .52) c h), var(--dsw-alias-state-error-primary));
+  --track: var(--dsw-alias-border-l3);
+  /* Follows the text size in Settings, as dsh's own texts do. */
+  --grow: var(--dsh-content-font-delta, 0px);
+
+  &, & * { box-sizing: border-box; }
+  color: var(--text);
+  font-size: calc(13px + var(--grow));
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+
+  /* `:where` keeps these weaker than the styles of dsh's own components inside a tab, such as its Markdown. */
+  & :where(h2, h3, h4, p, ul, ol) { margin: 0; padding: 0; }
+  & :where(ul, ol) { list-style: none; }
+  & :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  & :where(a), & .link { color: var(--link); text-decoration: none; }
+  & :where(a:hover), & .link:hover { text-decoration: underline; }
+  & :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 6px; }
+  & :where(code) { font: calc(12px + var(--grow))/1.4 var(--dsw-font-family-code, ui-monospace, Consolas, monospace); }
+  & .dim { color: var(--muted); }
+  & .ok { color: var(--ok); }
+  & .warn { color: var(--warn); }
+  & .error { color: var(--error); }
+  & .accent { color: var(--link); }
+  & .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .end { margin-left: auto; }
+  & .icon { display: block; flex: none; width: 15px; height: 15px; }
+  & .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

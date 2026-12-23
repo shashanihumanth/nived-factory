@@ -9,7 +9,7 @@ await build({
   bundle: true,
   format: 'cjs',
   target: 'es2024',
-  external: ['react'],
+  external: ['react', '@deepseek-ai/dsh-client-ui-primitives/client'],
   loader: { '.css': 'text' },
   jsx: 'transform',
   banner: { js: `window.__ModuleLoader__.load({ id: ${JSON.stringify(name)}, factory(require) { const module = { exports: {} };` },

@@ -1,5 +1,6 @@
 /** The Dashboard tab: the spec and its phase, the board, and below it the agents, GitHub, the comments and the activity. */
 import * as React from 'react'
+import base from '../../client/view.css'
 import type { AgentView, RunView } from '../run.ts'
 import { Board, reducedMotion } from './Board.tsx'
 import { Face } from './Face.tsx'
@@ -23,7 +24,7 @@ export function Dashboard({ session, openChat }: Props) {
   const ticket = run?.tickets.find(({ number }) => number === open)
   return (
     <div className="nived-dashboard" ref={root}>
-      <style href="nived-factory-dashboard" precedence="default">{css}</style>
+      <style href="nived-factory-dashboard" precedence="default">{base + css}</style>
       {run === undefined ? <p className="dim" role="status">{lost ? 'dsh does not answer. Trying again.' : 'Reading the run'}</p> : (
         <>
           {ticket !== undefined && (

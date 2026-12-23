@@ -1,0 +1,81 @@
+.nived-memory {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 0;
+  margin: 0 auto;
+  /* dsh's message box floats over the end of the tab. */
+  padding: 20px 24px calc(var(--dsh-composer-height, 152px) + 12px);
+
+  & h2 { font-weight: 600; text-wrap: pretty; }
+  & .alert { display: flex; flex: none; gap: 10px; margin-bottom: 14px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--warn) 9%, var(--bg)); }
+  & .alert .icon { width: 18px; height: 18px; color: var(--warn); }
+
+  & .top { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 14px; }
+  & .top h2 { font-size: calc(18px + var(--grow)); line-height: calc(26px + var(--grow)); letter-spacing: -.01em; }
+  & .top > span { flex: 1; min-width: 0; }
+  & input { width: 240px; height: calc(32px + var(--grow)); padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: inherit; font: inherit; }
+  & input::placeholder { color: var(--muted); opacity: 1; }
+
+  & .body { display: grid; flex: 1; grid-template: minmax(0, 1fr) / minmax(240px, 340px) minmax(0, 1fr); gap: 28px; min-height: 150px; }
+  & :is(.list, .reader, .timeline ul) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  & .list { padding: 0 4px 12px 0; }
+  & .list > p { padding: 7px 10px; }
+  & .list section + section { margin-top: 16px; }
+  & h3 { padding: 0 10px 4px; color: var(--muted); font-size: calc(12px + var(--grow)); font-weight: 500; }
+  & .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; width: 100%; margin-bottom: 1px; padding: 7px 10px; border-radius: 8px; }
+  & .row:hover { background: var(--dsw-alias-interactive-bg-hover); }
+  & .row[aria-current=true] { background: var(--hover); }
+  & .row:focus-visible { outline-offset: -2px; border-radius: 8px; }
+  & .row span { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  & .row time { color: var(--muted); font-size: calc(12px + var(--grow)); line-height: calc(19px + var(--grow)); }
+
+  & .reader { padding: 20px 24px; border-radius: 12px; background: var(--panel-fill); }
+  & .reader:focus-visible { outline-offset: -2px; border-radius: 12px; }
+  & .reader > * { max-width: 68ch; }
+  & .reader h2 { font-size: calc(16px + var(--grow)); line-height: calc(23px + var(--grow)); overflow-wrap: anywhere; }
+  & .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 16px; color: var(--muted); font-size: calc(12px + var(--grow)); }
+  & .meta code { overflow-wrap: anywhere; }
+  /* Code blocks have the color of this surface, so inside it they take the page's. */
+  & .text { --dsw-alias-markdown-code-block: var(--bg); }
+  & .text :is(ul, ol) { list-style: revert; }
+  & .back { display: none; min-height: 24px; margin-bottom: 8px; }
+
+  /* On a short page the timeline gives way to the open memory. */
+  & .timeline { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 40px; margin-top: 10px; border-top: 1px solid var(--border); }
+  & .toggle { display: flex; flex: none; align-items: center; gap: 8px; width: 100%; padding: 10px 0; }
+  & .toggle b { flex: none; font-weight: 600; }
+  & .toggle .icon { color: var(--muted); transition: transform .15s; }
+  & .toggle[aria-expanded=true] .icon { transform: rotate(90deg); }
+  & .timeline ul { max-height: 170px; padding: 0 0 8px 23px; }
+  & .timeline li { display: grid; grid-template-columns: max-content calc(60px + var(--grow) * 5) minmax(0, 1fr); gap: 12px; }
+  & .timeline li > * { padding: 4px 0; }
+  & .timeline li button:hover { text-decoration: underline; }
+  & .timeline li button:focus-visible { outline-offset: -2px; }
+
+  & .empty { display: grid; flex: 1; place-content: center; justify-items: center; gap: 6px; text-align: center; }
+  & .empty h2 { font-size: calc(15px + var(--grow)); }
+  & .empty p { max-width: 44ch; color: var(--muted); }
+
+  /* High contrast mode removes fills, which alone mark the open memory. */
+  @media (forced-colors: active) {
+    & .row[aria-current=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+    & .reader { outline: 1px solid CanvasText; outline-offset: -1px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .toggle .icon { transition: none; }
+  }
+}
+
+@container (max-width: 700px) {
+  .nived-memory {
+    & .top > span { flex: 1 1 60%; }
+    & input { width: 100%; }
+    & .body { grid-template-columns: minmax(0, 1fr); }
+    & .back { display: block; }
+  }
+  .nived-memory:not([data-reading]) .reader, .nived-memory[data-reading] .list { display: none; }
+}

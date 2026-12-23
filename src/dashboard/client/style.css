@@ -1,46 +1,7 @@
 .nived-dashboard {
-  --bg: var(--dsw-alias-bg-base);
-  --panel-fill: var(--dsw-alias-bg-module-platform);
-  --raised: var(--dsw-alias-bg-layer-3);
-  --hover: var(--dsw-alias-interactive-bg-hover-solid);
-  --border: var(--dsw-alias-border-l2);
-  --text: var(--dsw-alias-label-primary);
-  /* dsh's own light colors are too faint for small text. The cap leaves those of the Factory theme as they are. */
-  --muted: light-dark(oklch(from var(--dsw-alias-label-tertiary) min(l, .52) c h), var(--dsw-alias-label-tertiary));
-  --accent: var(--dsw-alias-brand-primary);
-  --link: light-dark(oklch(from var(--dsw-alias-link) min(l, .52) c h), var(--dsw-alias-link));
-  --ok: light-dark(oklch(from var(--dsw-alias-state-success-primary) min(l, .52) c h), var(--dsw-alias-state-success-primary));
-  --warn: light-dark(oklch(from var(--dsw-alias-state-warn-primary) min(l, .52) c h), var(--dsw-alias-state-warn-primary));
-  --error: light-dark(oklch(from var(--dsw-alias-state-error-primary) min(l, .52) c h), var(--dsw-alias-state-error-primary));
-  --track: var(--dsw-alias-border-l3);
-  /* Follows the text size in Settings, as dsh's own texts do. */
-  --grow: var(--dsh-content-font-delta, 0px);
   /* Eyes are holes in the character, so they take the color of what lies behind it. */
   --eye: var(--bg);
-
-  &, & * { box-sizing: border-box; }
   &:not(.flight) { container-type: inline-size; display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1500px; margin: 0 auto; padding: 20px 24px 40px; }
-  color: var(--text);
-  font-size: calc(13px + var(--grow));
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-
-  & :is(h2, h3, h4, p, ul, ol) { margin: 0; padding: 0; }
-  & :is(ul, ol) { list-style: none; }
-  & button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-  & a, & .link { color: var(--link); text-decoration: none; }
-  & a:hover, & .link:hover { text-decoration: underline; }
-  & :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 6px; }
-  & code { font: calc(12px + var(--grow))/1.4 var(--dsw-font-family-code, ui-monospace, Consolas, monospace); }
-  & .dim { color: var(--muted); }
-  & .ok { color: var(--ok); }
-  & .warn { color: var(--warn); }
-  & .error { color: var(--error); }
-  & .accent { color: var(--link); }
-  & .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  & .end { margin-left: auto; }
-  & .icon { display: block; flex: none; width: 15px; height: 15px; }
-  & .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   & h3 { display: flex; gap: 8px; align-items: baseline; font-size: calc(14px + var(--grow)); font-weight: 600; margin-bottom: 10px; }
   & h3 :is(span, a) { font-size: calc(13px + var(--grow)); font-weight: 400; }
   & h3 span { color: var(--muted); }

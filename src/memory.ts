@@ -8,11 +8,14 @@ import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import { rank } from './memory/search.ts'
 import { operations, problemsSection, SYSTEM, textOf, transcript, worthReviewing, type Operation, type TranscriptItem } from './memory/reviewer.ts'
-import { MemoryError, MemoryStore, SCOPES, type Memory, type Scope } from './memory/store.ts'
+import { serveTab } from './memory/tab.ts'
+import type { TimelineEntry } from './memory/timeline.ts'
+import { MemoryError, MemoryStore, NEARLY_FULL, SCOPES, type Memory, type Scope } from './memory/store.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
-    'nived-factory-memory': { kind: 'nived-factory-memory', form: 'instructions' | 'notice', summary?: string }
+    /** `memories` says what the message is about, for the Memory tab. */
+    'nived-factory-memory': { kind: 'nived-factory-memory', form: 'instructions' | 'notice', summary?: string, memories?: TimelineEntry[] }
   }
 }
 declare module '@deepseek-ai/dsh-llm/types' {
@@ -31,14 +34,15 @@ const TIMEOUT = 60_000
 const MAX_TOKENS = 4_000
 /** Tool steps between two reviews inside one long turn, such as an unattended run. */
 export const STEPS_PER_REVIEW = 25
-/** From this share of a scope's limits, the reviewer folds new facts into existing memories instead of adding. */
-export const NEARLY_FULL = 0.8
 const RELATED = 5
 const MAX_REPORTS = 8
 
+/** A change by the reviewer: the line that the chat shows, and what it was. */
+export interface Notice { text: string, entry: TimelineEntry }
+
 /** What the preset's memory row and this component share. */
 export class MemoryService {
-  readonly #notices = new Map<string, string[]>()
+  readonly #notices = new Map<string, Notice[]>()
   /** Memories already recalled into each chat, so that one memory is not repeated on every message. */
   readonly recalled = new Map<string, Set<string>>()
   readonly store: MemoryStore
@@ -48,11 +52,11 @@ export class MemoryService {
   }
 
   /** Queues a one-line notice for a chat. It appears at the chat's next step. */
-  notify(sessionId: string, text: string): void {
-    this.#notices.set(sessionId, [...this.#notices.get(sessionId) ?? [], text])
+  notify(sessionId: string, notice: Notice): void {
+    this.#notices.set(sessionId, [...this.#notices.get(sessionId) ?? [], notice])
   }
 
-  take(sessionId: string): string[] {
+  take(sessionId: string): Notice[] {
     const notices = this.#notices.get(sessionId) ?? []
     this.#notices.delete(sessionId)
     return notices
@@ -69,21 +73,24 @@ export class MemoryService {
  * @param before - every memory as the reviewer saw it. An update of a memory that changed since then is dropped,
  * because the reviewer built it from the old text and would undo the newer change.
  */
-export function applyOperations(store: MemoryStore, cwd: string | undefined, list: readonly Operation[], before: readonly Memory[]): string[] {
+export function applyOperations(store: MemoryStore, cwd: string | undefined, list: readonly Operation[], before: readonly Memory[]): Notice[] {
   const seen = new Map(before.map(memory => [`${memory.scope}/${memory.name}`, JSON.stringify(memory)]))
-  const notices: string[] = []
+  const notices: Notice[] = []
+  const note = (action: 'saved' | 'updated', { scope, name, description }: Memory, text: string) => {
+    notices.push({ text, entry: { at: Date.now(), action, scope, name, description } })
+  }
   for (const operation of list) {
     try {
       if (operation.action === 'save') {
         if (store.fullness(operation.scope, cwd) >= NEARLY_FULL) continue
         if (operation.type === undefined || operation.description === undefined || operation.body === undefined) continue
         const saved = store.save(cwd, { scope: operation.scope, name: operation.name, type: operation.type, description: operation.description, body: operation.body })
-        notices.push(`Saved to ${saved.scope} memory: ${saved.description}`)
+        note('saved', saved, `Saved to ${saved.scope} memory: ${saved.description}`)
       } else {
         const current = store.get(operation.scope, cwd, operation.name)
         if (current === undefined || seen.get(`${operation.scope}/${operation.name}`) !== JSON.stringify(current)) continue
         const updated = store.update(cwd, operation.scope, operation.name, { type: operation.type, description: operation.description, body: operation.body })
-        notices.push(`Updated ${updated.scope} memory "${updated.name}": ${updated.description}`)
+        note('updated', updated, `Updated ${updated.scope} memory "${updated.name}": ${updated.description}`)
       }
     } catch (error) {
       // A refused change, such as a duplicate or a secret, is the store doing its job; anything else is a real fault.
@@ -105,6 +112,8 @@ export async function apply(ctx: Context): Promise<void> {
   const dshPath = ctx.get('dshPath') as (category: 'data', ...segments: string[]) => string
   const service = new MemoryService(new MemoryStore(dshPath('data', 'nived-factory-memory')))
   ctx.provide(SERVICE, service)
+  // Headless dsh has no web server, and memory works there without its tab.
+  ctx.inject(['loader', 'sessionProjections', 'sessionQuery', 'sessions', 'webServer'], inner => serveTab(inner, service.store))
   const states = new Map<Session, ReviewState>()
   /** The main chat of each subagent chat, nested ones included. */
   const mainOf = new Map<string, string>()
