@@ -1,6 +1,6 @@
 {
   "name": "nived-factory",
-  "version": "0.21.1",
+  "version": "0.21.2",
   "description": "Turn DeepSeek Harness into a software factory.",
   "icon": "./icons/nived-factory.svg",
   "license": "MIT",
@@ -41,6 +41,10 @@
     "./unattended": {
       "types": "./lib/unattended.d.ts",
       "default": "./lib/unattended.js"
+    },
+    "./worktree-guard": {
+      "types": "./lib/worktree-guard.d.ts",
+      "default": "./lib/worktree-guard.js"
     },
     "./skill-reminder": {
       "types": "./lib/skill-reminder.d.ts",

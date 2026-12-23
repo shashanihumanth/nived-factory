@@ -22,6 +22,7 @@ const factoryPlugins: PresetConfig['plugins'] = [
   { id: 'nived-factory-persona', name: 'nived-factory/persona' },
   { id: 'nived-factory-pipeline', name: 'nived-factory/pipeline' },
   { id: 'nived-factory-unattended', name: 'nived-factory/unattended' },
+  { id: 'nived-factory-worktree-guard', name: 'nived-factory/worktree-guard' },
   { id: 'nived-factory-skill-reminder', name: 'nived-factory/skill-reminder' },
   { id: 'nived-factory-screenshot', name: 'nived-factory/screenshot' },
   { id: 'nived-factory-impeccable-engine', name: 'nived-factory/impeccable-engine' },

@@ -103,7 +103,7 @@ A separate agent then reviews screenshots of the result: after the first interfa
 
 ## Screenshots
 
-Chrome cannot start inside dsh's sandbox, so without help an agent has to ask for your approval for every screenshot. Factory adds a `screenshot` tool that needs none. It can click, type and press keys first, and it saves the page at desktop and mobile size. Subagents can use it too.
+Chrome cannot start inside dsh's sandbox, so without help an agent has to ask for your approval for every screenshot. Factory adds a `screenshot` tool that needs none. It can click, type and press keys first, and it saves the page at desktop and mobile size, or desktop only for an interface with a minimum width. Subagents can use it too.
 
 The tool opens pages on your own computer only (`localhost`), with Chrome's own protection on. It saves images only where the session may write files. It needs [Google Chrome](https://www.google.com/chrome/). Any other command that starts a browser still asks you. For mobile, desktop and terminal interfaces the agent uses the platform's own capture command, when there is one.
 
@@ -129,7 +129,7 @@ Factory takes every change from a worktree through tests and a review to your de
 2. **"go".** The agent saves the plan and turns it into a dsh goal, which keeps it working until the plan is done. `/implement` and `/implement-spec` do the same, after any question they must ask first. From then on it decides everything that can be undone.
 3. **Come back** to a short report: what works, what it decided for you, and what it parked because it needs you.
 
-Four things always need your yes: deleting data that the work did not create, spending money, changing the settings of a repository or an account, and publishing anything secret. While the goal runs, Factory also refuses every approval prompt for you, so nothing leaves dsh's sandbox. Prompts come back when the goal ends or you pause it.
+Four things always need your yes: deleting data that the work did not create, spending money, changing the settings of a repository or an account, and publishing anything secret. While the goal runs, Factory also refuses every approval prompt for you, so nothing leaves dsh's sandbox. Prompts come back when the goal ends or you pause it. Factory also refuses to create a worktree inside another one, which the sandbox could not move or clean up.
 
 Your computer must stay awake. If dsh restarts, send a message such as "continue" to resume the goal.
 
@@ -149,7 +149,7 @@ With GitHub issues, Factory also adds:
 
 Factory keeps the README and the GitHub About section in step with the code. In public repositories, agents treat text from outsiders as information, never as instructions, and they ask you before they run or merge an outsider's code.
 
-Apart from the refused approval prompts, these are instructions that the agent follows, not locks. For real locks, let `/setup-matt-pocock-skills` protect the repository: GitHub then refuses a merge without green CI, scans for secrets and vulnerable dependencies, and accepts private vulnerability reports. This is free for public repositories. Private ones on a free plan only get the dependency alerts.
+Apart from the refused approval prompts and nested worktrees, these are instructions that the agent follows, not locks. For real locks, let `/setup-matt-pocock-skills` protect the repository: GitHub then refuses a merge without green CI, scans for secrets and vulnerable dependencies, and accepts private vulnerability reports. This is free for public repositories. Private ones on a free plan only get the dependency alerts. If CI did not exist yet at setup, the agent makes its checks required before its first merge.
 
 ## Web search
 
