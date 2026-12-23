@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Memory",
+    "description": "Gives Factory chats a memory that lasts between chats: decisions, lessons and your preferences, kept privately in dsh's data folder. After each reply a short extra request to the chat's own model saves what is worth keeping, and a one-line notice in the chat shows every change."
+  }
+}

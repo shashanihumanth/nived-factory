@@ -1,6 +1,6 @@
 {
   "name": "nived-factory",
-  "version": "0.21.3",
+  "version": "0.22.0",
   "description": "Turn DeepSeek Harness into a software factory.",
   "icon": "./icons/nived-factory.svg",
   "license": "MIT",
@@ -84,6 +84,16 @@
     },
     "./prompt-suggestions/locale/*.json": "./locale/prompt-suggestions/*.json",
     "./prompt-suggestions/icon": "./icons/prompt-suggestions.svg",
+    "./memory": {
+      "types": "./lib/memory.d.ts",
+      "default": "./lib/memory.js"
+    },
+    "./memory/locale/*.json": "./locale/memory/*.json",
+    "./memory/icon": "./icons/memory.svg",
+    "./memory-agent": {
+      "types": "./lib/memory-agent.d.ts",
+      "default": "./lib/memory-agent.js"
+    },
     "./web-search": {
       "types": "./lib/web-search.d.ts",
       "default": "./lib/web-search.js"
