@@ -8,7 +8,7 @@ import { Context } from '@deepseek-ai/cordis'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import * as memoryAgent from '../src/memory-agent.ts'
 import { MemoryService, SERVICE } from '../src/memory.ts'
-import { ago, moment, summary } from '../src/memory/client/format.ts'
+import { ago, moment, summary, withoutPictures } from '../src/memory/client/format.ts'
 import { LIMITS, MemoryStore, NEARLY_FULL, type Memory } from '../src/memory/store.ts'
 import { projectMemory, serveTab } from '../src/memory/tab.ts'
 import { fold, timelineProjection } from '../src/memory/timeline.ts'
@@ -129,4 +129,11 @@ test('times and counts read naturally', () => {
   assert.equal(moment(now - 4 * minute, now), '00:01')
   assert.equal(moment(now - 10 * minute, now), '22 Dec, 23:55')
   assert.equal(summary([{ action: 'saved' }, { action: 'recalled' }, { action: 'saved' }]), '1 recalled, 2 saved')
+})
+
+test('no picture of a memory is loaded, whatever stands around it', () => {
+  for (const text of ['![a](https://e.example/p.png)', '[![a][b]](https://e.example)', '\\`![a](https://e.example)\\`', '!![a](https://e.example)']) {
+    assert.ok(!withoutPictures(text).includes('!['), text)
+    assert.equal(withoutPictures(text).replaceAll('\u2060', ''), text)
+  }
 })

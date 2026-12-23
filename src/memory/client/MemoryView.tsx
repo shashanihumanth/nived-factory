@@ -6,7 +6,7 @@ import base from '../../client/view.css'
 import { Icon } from '../../dashboard/client/icons.tsx'
 import type { ProjectMemory } from '../tab.ts'
 import type { TimelineEntry } from '../timeline.ts'
-import { ago, moment, summary } from './format.ts'
+import { ago, moment, summary, withoutPictures } from './format.ts'
 import css from './style.css'
 
 type Memory = ProjectMemory['memories'][number]
@@ -81,7 +81,7 @@ export function MemoryView({ session, timeline }: { session: string, timeline: r
 const byGroup = (memories: readonly Memory[]) =>
   GROUPS.map(([type, title]) => ({ title, list: memories.filter(memory => memory.type === type) })).filter(({ list }) => list.length > 0)
 
-export function matches({ name, description, body }: Pick<Memory, 'name' | 'description' | 'body'>, query: string): boolean {
+function matches({ name, description, body }: Pick<Memory, 'name' | 'description' | 'body'>, query: string): boolean {
   return `${name}\n${description}\n${body}`.toLowerCase().includes(query.trim().toLowerCase())
 }
 
@@ -153,7 +153,7 @@ function Reader({ memory: { name, type, description, body, changedAt }, deleted,
         {deleted ? <span className="warn" role="status">Deleted</span> : <span title={new Date(changedAt).toLocaleString('en-GB')}>Changed {ago(now - changedAt).long}</span>}
         <code>{name}</code>
       </p>
-      <div className="text"><MarkdownText text={body} labels={LABELS} /></div>
+      <div className="text"><MarkdownText text={withoutPictures(body)} labels={LABELS} /></div>
     </article>
   )
 }

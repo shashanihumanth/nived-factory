@@ -28,3 +28,9 @@ export function summary(entries: readonly { action: typeof ACTIONS[number] }[]):
     return count === 0 ? [] : [`${count} ${action}`]
   }).join(', ')
 }
+
+/**
+ * Turns pictures into links. A memory can repeat text from a web page, and a picture would tell its site that someone reads
+ * the memory. shortcut: the invisible character also lands in code such as `vec![1]`, drop this once dsh can switch pictures off.
+ */
+export const withoutPictures = (markdown: string): string => markdown.replaceAll('![', '!\u2060[')
